@@ -1,0 +1,131 @@
+.access{margin:0;background:#f6efe5;color:#671424;display:grid;min-height:100svh;place-items:center;font:15px/1.65 'Be Vietnam Pro',sans-serif}
+.access main{display:grid;grid-template-columns:44% 1fr;max-width:900px;width:93%;background:#fffcf7;box-shadow:0 24px 100px #63220f17}
+.access img{width:100%;height:100%;min-height:480px;object-fit:cover}
+.access main>div{padding:clamp(22px,4vw,64px);align-self:center;overflow-wrap:anywhere}
+.access a{color:inherit;font-size:14px}
+.access h1{font:500 clamp(32px,5vw,50px)/1.28 'Playfair Display',serif;margin:24px 0 14px}
+.access input{display:block;box-sizing:border-box;padding:11px;width:100%;font:inherit;font-size:16px;border:1px solid #dcc5ba;margin:6px 0 18px}
+.access button,.access #next:not([hidden]){display:block;width:fit-content;font:inherit;font-size:14px;text-decoration:none;background:#661127;border:0;padding:11px 18px;border-radius:6px;color:white;cursor:pointer;margin:16px 0}
+@media(max-width:680px){.access main{grid-template-columns:100%}.access img{min-height:0;height:28svh;object-position:center 32%}}
+.invitation #rsvp-form #consent-row:not([hidden]),.invitation #book-form .agree{display:flex;flex-direction:row;align-items:flex-start;gap:10px;line-height:1.65;font:400 14px/1.65 'Be Vietnam Pro',sans-serif;min-width:0;text-align:left;letter-spacing:0}
+.invitation form input[type=checkbox],#rsvp-form #consent{appearance:auto;flex:0 0 18px;width:18px;min-width:18px;max-width:18px;height:18px;min-height:18px;margin:2px 0;padding:0;accent-color:var(--accent-dark)}
+#consent-row[hidden],.invitation #player #music[hidden]{display:none!important}
+.landing .site-header nav{gap:clamp(12px,1.6vw,28px);font-size:14px}
+.landing .site-header .header-action,.landing .collection-grid .try .btn,.invitation #rsvp-form button,.invitation #book-form button{width:fit-content;max-width:100%;min-height:36px;height:auto;padding:8px 16px;font:600 13px/1.45 'Be Vietnam Pro',sans-serif;letter-spacing:0;margin-inline:auto;justify-self:center;border-radius:24px}
+.landing .site-header .header-action{margin:0;white-space:nowrap}
+.landing .collection-grid .try .btn{margin:0}
+.landing .sample-card{border:none;background:transparent}
+.landing .sample-info h3{font-weight:500;letter-spacing:0}
+.landing .sample-info .try{justify-content:space-between;align-items:center}
+.invitation #book-form button,.invitation #rsvp-form button{display:block;min-width:136px}
+.invitation .rsvp-section form{min-width:0;max-width:100%}
+.invitation form :is(input,select,textarea){min-width:0;box-sizing:border-box}
+@media(max-width:760px){
+.landing .collection-grid .sample-card .sample-info{padding:10px 0 0;gap:4px}
+.landing .collection-grid .sample-card .try{justify-content:center;gap:1px}
+.landing .collection-grid .try a:not(.btn){font:400 12px 'Be Vietnam Pro',sans-serif;min-height:35px}
+.landing .collection-grid .sample-info h3{font-size:clamp(16px,4.25vw,22px);min-height:2.6em;line-height:1.35}
+.landing .site-header .header-action{font-size:12px;padding:7px 13px}
+.invitation #rsvp,.invitation #book{padding:46px 16px}
+.invitation .envelope .folio .folio-copy #open-button{padding:8px 22px;font-size:14px;min-height:40px}
+.invitation .hero-first h1,.invitation .closing h2{overflow-wrap:anywhere}
+.invitation #vows h2{padding:3px 12px}
+}
+/* Stage choreography. The reduced-motion path never enters opening state. */
+body.invitation .envelope.opening{animation:veil 1.18s ease both;pointer-events:none}
+body.invitation .envelope.opening .envelope-main{animation:none}
+body.invitation .envelope.opening .folio{animation:departure 1.06s cubic-bezier(.58,.04,.27,1) both}
+@keyframes departure{0%{transform:none}20%{transform:scale(.975)}100%{transform:var(--exit);opacity:0}}
+@keyframes veil{60%{opacity:1}100%{opacity:0}}
+[data-edition=door] .folio{transform-origin:left}
+[data-edition=book] .folio{transform-origin:right}
+[data-edition=gift] .folio{transform-origin:top}
+[data-edition=moon] .folio{transform-origin:85% 22%}
+.invitation .cut-panel{display:flex;pointer-events:none}
+.invitation .cut-panel .folio button:first-of-type{background:var(--accent-dark);color:white;border-radius:25px;padding:10px 26px;margin-top:16px}
+.invitation .cut-panel .folio button:last-of-type{display:block;margin:6px auto;color:inherit;background:none;font-size:12px}
+.invitation .cut-panel .envelope-main>button{display:none}
+.invitation .cut-panel .folio-copy strong{font:500 18px 'Playfair Display',serif}
+.invitation .cut-panel .folio-copy{padding:22px 16px}
+.invitation .envelope .folio-copy>button{cursor:pointer}
+body.invitation .story-shot .shot-copy{overflow-wrap:anywhere}
+.invitation .story-shot.current .shot-copy{max-height:78svh;overflow:auto}
+.invitation[data-edition] .details-card{border-top:4px solid var(--accent);max-width:min(100%,570px)}
+.invitation[data-edition] .invitation-intro .photo-frame{border-radius:var(--shape)}
+.invitation:is([data-edition=garden],[data-edition=seal],[data-edition=door],[data-edition=sun],[data-edition=petal]) .invitation-intro{display:flex;flex-direction:column-reverse}
+.invitation:is([data-edition=garden],[data-edition=seal],[data-edition=door],[data-edition=sun],[data-edition=petal]) .editorial-pair{width:100%;margin-top:6px}
+.invitation:is([data-edition=film],[data-edition=maple],[data-edition=disco],[data-edition=book]) .intro-copy{text-align:left;border-left:2px solid var(--accent);padding-left:20px}
+.invitation:is([data-edition=stamp],[data-edition=balloon],[data-edition=moon],[data-edition=candle]) .editorial-pair{grid-template-columns:3fr 2fr;gap:0}
+.invitation:is([data-edition=stamp],[data-edition=balloon],[data-edition=moon],[data-edition=candle]) .second-frame{margin-left:-20%;margin-top:42%}
+.invitation:is([data-edition=sea],[data-edition=green],[data-edition=gift]) .editorial-pair{display:flex;flex-direction:row-reverse;align-items:flex-end}
+.invitation:is([data-edition=sea],[data-edition=green],[data-edition=gift]) .editorial-pair>*{width:48%}
+.invitation[data-album=strip] #gallery-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px;gap:14px}
+.invitation[data-album=strip] #gallery-grid .gallery-item{flex:0 0 min(77vw,395px);aspect-ratio:3/4;scroll-snap-align:center}
+.invitation[data-album=wide] #gallery-grid{grid-template-columns:1fr;gap:20px;max-width:730px;margin:auto}
+.invitation[data-album=wide] #gallery-grid .gallery-item:nth-child(n){grid-column:1;aspect-ratio:5/4;border-radius:var(--shape)}
+.invitation[data-album=prints] #gallery-grid .gallery-item{rotate:-2deg;border:6px solid white;border-bottom-width:18px;box-shadow:0 9px 25px #180f1322}
+.invitation[data-album=prints] #gallery-grid .gallery-item:nth-child(even){rotate:3deg}
+.invitation[data-album=round] #gallery-grid .gallery-item:nth-child(n){aspect-ratio:1;border-radius:50%}
+.invitation[data-album=arch] #gallery-grid .gallery-item:nth-child(n){border-radius:48% 48% 3px 3px / 32% 32% 3px 3px}
+.invitation[data-album] #gallery-grid .landscape-shot:nth-child(n){aspect-ratio:auto;border-radius:4px}
+.invitation[data-end] .closing{min-height:76svh;overflow:hidden}
+.invitation[data-end] .closing-content{width:min(100%,560px);padding:28px 18px;overflow-wrap:anywhere}
+.invitation[data-end=left] .closing-content{text-align:left;justify-self:start;border-left:1px solid}
+.invitation[data-end=right] .closing-content{text-align:right;justify-self:end;border-right:1px solid}
+.invitation[data-end=seal] .closing-content{outline:3px double #e9cc93;background:#690911e8;color:#ffedbe}
+.invitation[data-end=arch] .closing-content{background:#142b23c9;border-radius:180px 180px 0 0;padding-top:75px}
+.invitation[data-end=stamp] .closing-content{outline:2px dashed white;border-radius:32px}
+.invitation[data-end=wave] .closing-content{align-self:end;background:#1a4355d9;border-radius:50% 50% 0 0 / 17% 17% 0 0}
+.invitation[data-end=credit] .closing-content{align-self:end;border-block:1px solid}
+.invitation[data-end=circle] .closing-content{background:#2112269e;border-radius:45% / 22%;padding-block:52px}
+.invitation[data-end] .closing-content .btn{font-size:13px;padding:9px 15px}
+@media(max-width:760px){
+.invitation[data-edition] .hero-sequence .hero-first{padding-inline:25px}
+.invitation:is([data-edition=film],[data-edition=maple],[data-edition=door]) .hero-sequence .hero-first{align-items:flex-start;text-align:left;border-left:1px solid #fffb;inset:0 0 0 18px;padding-left:15px}
+.invitation:is([data-edition=disco],[data-edition=green],[data-edition=book]) .hero-sequence .hero-first{align-items:flex-end;text-align:right}
+.invitation:is([data-edition=balloon],[data-edition=moon],[data-edition=sun]) .hero-sequence .hero-first{justify-content:flex-start;padding-top:8svh;background:linear-gradient(#191126a3,transparent 42%)}
+.invitation:is([data-edition=petal],[data-edition=letter],[data-edition=gift]) .hero-sequence .hero-first{inset:auto 7% 7%;border:1px solid #fff9;padding:20px 5px;background:#1f0b1a73}
+.invitation:is([data-edition=stamp],[data-edition=garden],[data-edition=candle]) .hero-sequence .hero-first{background:linear-gradient(transparent 49%,#261b24bc);padding-bottom:11svh}
+.invitation:is([data-edition=door],[data-edition=film],[data-edition=maple],[data-edition=green],[data-edition=disco]) .story-shot{padding:30px 24px 12svh}
+.invitation:is([data-edition=door],[data-edition=film],[data-edition=maple]) .shot-copy{border-left:2px solid;padding-left:15px!important}
+.invitation:is([data-edition=green],[data-edition=book],[data-edition=disco]) .story-shot{justify-content:flex-end;text-align:right}
+.invitation:is([data-edition=seal],[data-edition=gift],[data-edition=letter],[data-edition=stamp]) .story-shot .shot-copy{background:#200d15a8;border:1px solid #fff9;padding:20px!important;width:100%;text-align:center}
+.invitation:is([data-edition=moon],[data-edition=petal],[data-edition=candle],[data-edition=balloon],[data-edition=garden],[data-edition=sun],[data-edition=sea]) .story-shot{background:var(--accent-dark);padding:20px 22px 8svh;text-align:center;justify-content:center}
+.invitation:is([data-edition=moon],[data-edition=petal],[data-edition=candle],[data-edition=balloon],[data-edition=garden],[data-edition=sun],[data-edition=sea]) .story-shot img{inset:4% 6% auto;width:88%;height:56%;border-radius:var(--shape)}
+.invitation[data-edition] .story-shot .shot-copy h2{font-size:clamp(24px,7vw,34px)!important;margin:10px auto}
+.invitation:is([data-edition=film],[data-edition=disco]) .details-card{outline:0;border-block:3px double var(--accent);border-radius:0}
+.invitation:is([data-edition=moon],[data-edition=petal],[data-edition=balloon],[data-edition=garden]) .details-card{border-radius:94px 94px 10px 10px;padding-top:50px}
+.invitation:is([data-edition=green],[data-edition=maple],[data-edition=door]) .details-card{border-radius:0 60px;text-align:left}
+.invitation[data-edition=seal] .details-card{outline:3px double #cb9857;outline-offset:-9px}
+}
+@keyframes tm-unveil{from{clip-path:inset(var(--mask))}to{clip-path:inset(-16%)}}
+@media(prefers-reduced-motion:no-preference){
+.reveal-live:not(.motion-reduced) .invitation[data-edition] .reveal.visible{animation:tm-unveil .95s cubic-bezier(.22,.7,.2,1)}
+}
+.invitation #rsvp-form #consent-row:not([hidden]){display:grid;grid-template-columns:18px minmax(0,1fr);text-transform:none;font-size:13px;gap:10px}
+.invitation #rsvp-form #consent-row input{margin:2px 0}
+@media(min-width:761px) and (max-width:1100px){
+ .landing .site-header .menu-button{display:block}
+ .landing .site-header .header-action{margin-left:auto}
+ .landing .site-header nav{display:none}
+ .landing .site-header nav.open{display:flex;position:absolute;inset:100% 0 auto;background:var(--paper);padding:24px;flex-wrap:wrap;justify-content:center}
+}
+@media(max-width:760px){
+ .invitation[data-type][data-edition] #invitation-main .closing-content h2{font-size:calc(clamp(32px,11vw,51px)*var(--ornament))!important;line-height:1.27!important}
+ .invitation[data-end] .closing-content p:not(.eyebrow){font-size:16px}
+ .invitation[data-end] .closing-content .btn{min-height:36px;margin:4px;padding:8px 14px;border-radius:24px;font-size:12px}
+ .invitation[data-edition] #invitation-main .story-shot .shot-copy{padding-inline:9px}
+ .invitation .details-card .event-info,.invitation #program{overflow-wrap:anywhere}
+ body.invitation[data-long=yes][data-type] .hero-first h1{font-size:calc(clamp(26px,7.4vw,38px)*var(--ornament))!important}
+ .invitation .hero-subtitle{max-width:95%}
+}
+.invitation[data-edition] .story-shot .shot-copy{scrollbar-width:thin}
+.invitation[data-edition=seal] .cut-panel .folio button:first-of-type{background:#f7e5bf;color:#701011;border:0}
+.invitation[data-edition=film] .cut-panel button:first-of-type{background:#fff7ed;color:#1c2030;border:0}
+.invitation[data-edition=seal] #vows .houses h3{font-family:'Viaoda Libre',serif!important;font-size:23px!important}
+.invitation[data-edition=sea] #vows{background:linear-gradient(#e7f4f8,#fff);border-radius:0 0 100px 0}
+.invitation[data-edition=film] #vows .announce{border-top:3px double var(--accent)}
+.invitation[data-edition=garden] #vows{border:1px solid var(--line);border-radius:120px 120px 0 0;margin-top:26px}
+.invitation .closing,.invitation .hero-sequence{overflow-wrap:anywhere}
+[data-mode=customer] .customer-header nav a,[data-mode=customer] .button{font-size:13px}
+[data-mode=customer] #tab-body audio{max-width:100%}
