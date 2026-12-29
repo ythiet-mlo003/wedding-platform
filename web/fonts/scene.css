@@ -25,7 +25,7 @@
 .landing .collection-grid .sample-card .try{justify-content:center;gap:1px}
 .landing .collection-grid .try a:not(.btn){font:400 13px 'Be Vietnam Pro',sans-serif;min-height:44px}
 .landing .collection-grid .try .btn{min-height:44px}
-.landing .collection-grid .sample-info h3{font-size:clamp(16px,4.25vw,22px);min-height:2.6em;line-height:1.35}
+.landing .collection-grid .sample-info h3{font-size:clamp(16px,4.25vw,22px);min-height:0;margin:3px 0 4px;line-height:1.35}
 .landing .site-header{justify-content:initial;gap:8px;padding-inline:clamp(10px,3vw,20px)}
 .landing .site-header .wordmark{min-width:0;min-height:44px;gap:6px}
 .landing .site-header .wordmark strong{font-size:clamp(14px,4vw,19px);white-space:nowrap}
@@ -154,3 +154,24 @@ body.invitation .story-shot .shot-copy{overflow-wrap:anywhere}
 .invitation .closing,.invitation .hero-sequence{overflow-wrap:anywhere}
 [data-mode=customer] .customer-header nav a,[data-mode=customer] .button{font-size:13px}
 [data-mode=customer] #tab-body audio{max-width:100%}
+
+.landing .site-header nav .account-entry{border-inline-start:1px solid #66112740;padding-inline-start:18px;color:var(--accent);font-weight:600}
+@media(max-width:960px){
+ .landing .site-header nav .account-entry{border:0;border-top:1px solid #66112730;padding-inline-start:0}
+}
+@media(max-width:760px){
+ .landing .collection-grid .sample-card .sample-info{padding-top:8px;gap:4px}
+ .landing .collection-grid .sample-card .try .btn{width:100%;border-radius:10px}
+}
+.access main{border-radius:18px;overflow:hidden}
+.access main>div{min-width:0}
+.access label{display:block;font-size:14px}
+.access form button{width:100%;min-height:46px}
+.access .switch{display:flex;gap:20px;margin-top:16px}
+.access .switch a,.access #next:not([hidden]){display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
+.access .switch a{text-decoration:none;color:#775f58}
+.access .switch [aria-current]{color:#661127;border-bottom:2px solid;font-weight:600}
+.access #message{font-size:14px;color:#693e36}
+.access #message:empty{display:none}
+@media(max-width:760px){.access img{height:16svh}.access h1{margin:12px 0;font-size:30px}.access main>div{padding:18px 22px}}
+.access [hidden]{display:none!important}
