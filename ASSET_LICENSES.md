@@ -63,3 +63,5 @@ Webfonts were packaged from @expo-google-fonts distributions and converted from 
 
 ## RC6
 Original instrumental loops generated for this project with Sound, 32 seconds each, delivered as MP3. bien (Sóng đôi), tra (Trầu cau), vui (Ngày vui). These accompany loi-hen from RC4. Keep generation records when transferring. No third-party commercial recordings sourced. User-supplied music needs separate rights for reproduction and playback. A checkbox records the uploader's statement and does not constitute rights verification.
+
+Mobile QA follow-up: `web/assets/tm01-mobile.webp` through `tm17-mobile.webp` are crops and WebP exports from the existing Thanh Mai demo illustrations. The four existing instrumental MP3s were re-encoded at 80 kbps. These are format derivatives of the same assets and carry the same rights notes.

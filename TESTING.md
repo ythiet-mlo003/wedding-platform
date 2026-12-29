@@ -25,3 +25,38 @@ Chạy node scripts/build.mjs rồi node scripts/test.mjs. Bộ thử dùng SQLi
 
 ## RC6
 Node checks include upload type, owner isolation, rights, partial playback and revocation. Chrome preview opened all 17 templates across 320, 390 and 430 px frames and reported the playing state. Checked the RSVP checkbox on a locally published synthetic TM10 at 320 px. Real mobile hardware, embedded browsers, external account onboarding and full-length reviews of all transitions remain unverified.
+
+## RC6 · Kiểm thử tối ưu mobile · 2026-12-29
+
+Bản đối chứng là RC6 tại `4e2be84`. Dùng Chrome với khung nội dung 360×740, 390×844, 430×932 và desktop 1280×860. Đây là kiểm thử bằng khung trình duyệt. Chỉ dùng dữ liệu mẫu và bản ghi giả lập trong môi trường cục bộ.
+
+| Nhóm | Đã kiểm tra |
+| --- | --- |
+| A · Trang chủ, bộ lọc và thẻ | CTA hiện ở 360px và đo được 44px. Năm chip cao 44px và nằm trên cùng một hàng ở ba khổ. Chọn Thôi nôi ở 360px hiện đúng bốn mẫu. Kiểm tra tên, ngày trên thẻ và độ tràn ngang. |
+| B · Thanh và bìa thiệp | 51 lượt đo gồm đủ 17 mẫu ở ba khổ. Khoảng dưới nút Bỏ qua hiệu ứng là 26–49px, dưới 10% chiều cao khung. Nút mở, bỏ qua và chỉnh hiệu ứng đều cao ít nhất 44px. Tên trên các bìa mẫu nằm trong khung. Thanh thiệp có tên Thanh Mai, cách cụm nút ít nhất 7px. Đã bật/tắt hiệu ứng trên TM01. Đối chiếu bố cục và ảnh bìa RC6 ở 1280px. |
+| C · Studio | Đã chụp Studio ở bốn khổ. Header 390px cao 60px, hai tên trên thẻ trang trí nằm trong khung. Mở/đóng menu, mở hộp tạo thiệp và tạo một bản ghi giả ở 390px. Đã thử nút Xem trước/Chỉnh sửa và xác nhận tab dùng `position:sticky`. |
+| D · Bìa và nhạc | 17/17 ảnh WebP là 800×1200, từ 61.122 đến 77.924 byte. Hai cấu hình khớp nhau. Đã đối chiếu URL ảnh hiển thị trong 51 lượt đo. TM01 desktop dùng bìa đúng bản RC6. Ba khổ đều có `preload="none"` và audio chưa có `src` trước thao tác mở. Bấm mở TM01, thấy trạng thái đang phát, bấm loa để tắt và quan sát trang giữ vị trí đầu thiệp. Mô phỏng một lần `NotAllowedError`: có hướng dẫn chạm lại, lượt chạm kế tiếp phát được. Bốn MP3 là 80.000 bit/giây theo FFprobe. |
+| E · Album, lightbox, RSVP và lưu bút | Khung album mobile giữ tỷ lệ do CSS ấn định khi ảnh còn tải. Ảnh album đặt `loading="lazy"`. Kiểm tra nút ảnh trước/sau và vị trí đầu lưới trước/sau khi đóng, chênh 0px ở cả ba khổ. Tiêu điểm trả về ô đã mở. Hai chiều vuốt thử bằng sự kiện chạm tổng hợp trong Chrome. Đã gửi cả hai form demo ở ba khổ, thử lỗi lưu bút ở 390px và gửi thành công cả hai form ở 390px trên một thiệp giả đã xuất bản cục bộ. Thu khung 390×844 còn 390×514 khi textarea đang nhập; trường 16px và nút gửi 44px đều ở trong vùng nhìn. |
+| F · Open Graph và màu trình duyệt | Suite kiểm tra metadata của sáu trang HTML, URL ảnh tuyệt đối truy cập được, giá trị động từ bản xuất bản, thoát ký tự HTML và metadata tĩnh của bản nháp. Ảnh chụp trong bộ QA là bản dựng thông tin từ HTML Worker trả về. Kiểm tra `theme-color` của TM01 khớp màu chủ đạo `#651324` trong DOM. |
+
+Ảnh đối chiếu desktop 1280px cho trang chủ, thư viện, bìa, Studio, album, RSVP và lưu bút. So sánh bố cục và kiểu hiển thị; con trỏ kiểm thử và các khung hình của hiệu ứng xuất hiện có thể khác giữa hai ảnh.
+
+| MP3 | RC6 (byte) | Bản nén (byte) |
+| --- | ---: | ---: |
+| `bien.mp3` | 384.670 | 320.566 |
+| `loi-hen.mp3` | 505.094 | 360.795 |
+| `tra.mp3` | 384.670 | 320.566 |
+| `vui.mp3` | 384.670 | 320.566 |
+
+Một số ảnh bìa gốc có dung lượng dưới 60 KB. Bản mobile chuẩn hóa về 800×1200 và dải kích thước yêu cầu, vì vậy một số bản xuất lớn hơn tệp gốc tương ứng. Tệp ảnh desktop được giữ nguyên.
+
+### Thứ tự CSS và ghi đè
+
+- Giữ thứ tự `styles.css` → `fonts/edition.css` → `fonts/scene.css`. Bỏ `display:none` của CTA ở breakpoint 380px trong `styles.css`; `scene.css` áp kích thước CTA, menu và nút thẻ ở mobile.
+- `edition.css` đặt một hàng lọc, chữ thẻ, lưới thanh thiệp, chiều cao bìa theo `100svh` và khung ảnh album ở ≤760px. `scene.css` giữ hiệu ứng riêng, đảm bảo nút mở, lightbox và form tối thiểu 44px. Rule `aspect-ratio:auto` cho ảnh ngang của lớp scene áp dụng trên desktop.
+- `studio.css` thay rule header mobile xuống dòng bằng một hàng và menu phụ ở ≤720px. Các rule nút Studio chỉ áp dụng trong giao diện khách hàng.
+- Bốn CSS có sửa được tham chiếu bằng `?v=7-mobile`: `styles.css`, `studio.css`, `fonts/edition.css` và `fonts/scene.css`.
+
+### Giới hạn xác minh
+
+Chưa kiểm thử trên điện thoại vật lý, Safari iOS, Chrome Android, bàn phím ảo thật, mạng 4G thật hoặc trình duyệt nhúng Zalo/Messenger. Chưa xác nhận thẻ chia sẻ và màu thanh trình duyệt ngoài ứng dụng. Site giữ chế độ riêng tư nên không kiểm tra crawler Zalo/Facebook trên website đang chạy. Kịch bản chặn autoplay và vuốt được mô phỏng trong Chrome; không dùng kết quả đó thay cho thiết bị thật.
