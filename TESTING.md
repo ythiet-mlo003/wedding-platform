@@ -60,3 +60,9 @@ Một số ảnh bìa gốc có dung lượng dưới 60 KB. Bản mobile chuẩ
 ### Giới hạn xác minh
 
 Chưa kiểm thử trên điện thoại vật lý, Safari iOS, Chrome Android, bàn phím ảo thật, mạng 4G thật hoặc trình duyệt nhúng Zalo/Messenger. Chưa xác nhận thẻ chia sẻ và màu thanh trình duyệt ngoài ứng dụng. Site giữ chế độ riêng tư nên không kiểm tra crawler Zalo/Facebook trên website đang chạy. Kịch bản chặn autoplay và vuốt được mô phỏng trong Chrome; không dùng kết quả đó thay cho thiết bị thật.
+
+## Post-RC6 customer accounts and orders
+
+Local Chromium frames with synthetic data only. Checked login at 360 px, collection at 390 px and registration at 430 px. Hỷ sắc son and Lời hẹn bên biển each had a 166 × 44 px action 8 px below the title. Created a Hỷ sắc son draft and checked all seven Wedding Playlist titles in Settings. Audio for these titles was not supplied.
+
+Node tests cover registration, password login, session revocation, authorization, manual approval and SQLite migration with existing orders. No live migrations, payment, physical phone, in-app browser, hosted cookie or password CPU verification. No browser end-to-end credential submission.

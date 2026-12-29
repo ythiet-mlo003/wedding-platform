@@ -5,7 +5,7 @@ Owner-only private pilot. The former static v0.2.0 demo is retained; the new Stu
 - Upload JPEG/PNG/WebP to private R2 after rights acknowledgement; browser compression strips ordinary EXIF metadata; choose desktop/mobile cover, portrait, story photos, 1–24 album photos; 60 files per invitation, 3 MB maximum per uploaded object.
 - Saved drafts and independent published snapshots in D1. Random slug /w/:slug, stable on republish; expiration in Vietnam time, hide, archive (read-only, not reversible in this pilot). Draft preview and media owner-only. Published media authorized by current snapshot.
 - RSVP stored in D1 only for published invitation with RSVP enabled; guests acknowledge purpose, request keys prevent accidental duplicate submission, invitation-level rate limit, admin view and CSV export (latest 500 responses). No public guest list.
-- Identity: Sites trusted authenticated user ID/email, ADMIN_EMAIL secret configured via platform; no password or client-side identity. All admin API routes require authenticated owner; same origin for mutations; noindex, CSP, no-cache for customer data.
+- Identity: Sites trusted authenticated user ID/email, ADMIN_EMAIL secret configured via platform; optional Thanh Mai password enrollment for customers. All admin API routes require authenticated owner; same origin for mutations; noindex, CSP, no-cache for customer data.
 ## Build and verification
 Node.js 24: npm run build && npm test. Build produces a single Cloudflare Worker under dist/server/index.js; deployment uses manifest D1/R2 and Drizzle migration. Tests use in-memory SQLite/R2 stand-ins, not live production data.
 ## Handover
@@ -20,8 +20,8 @@ The PRD's proposed Next.js/TypeScript/PostgreSQL stack is not yet the implementa
 
 ## v1.0.0-rc.1 — release candidate, private pilot
 Nine template choices in four event categories, three layout presets and seven color palettes. Changing template within the same event category preserves the existing event content and photos. Template variants reuse the project's illustrative assets; they are not nine entirely independent animation engines.
-Customers can edit a display/contact profile at /account, order a proposed package at /orders and simulate activation. /admin/orders shows order status and accounts with invitations. Payment is strictly simulated; the server chooses prices and activation duration. All plans currently share pilot features, differing only in minimum validity (180/365/730 days). Existing free publishing remains available during private testing; no billing enforcement, payment gateway, banking credentials or real revenue.
-Authentication remains the hosting provider's trusted ChatGPT identity; no independent signup, password reset or customer access outside the private Site.
+Customers submit package requests at /orders. Only the administrator can activate pending orders at /admin/orders. Active means service granted, never payment received. Historical paid_test records are preserved. No online billing.
+Access requires a trusted host identity. Customers can enroll one username/password per host identity. No OTP or password recovery. Administrators use the existing host identity and ADMIN_EMAIL.
 Run locally with Node 24: npm test, npm run build, npm run dev. The development server uses loopback, SQLite and a local media directory, with synthetic identity; set TM_DEV_ROLE=customer for customer role. .local-data is ignored and must not be deployed or distributed. See HANDOVER.md.
 
 ## RC2
@@ -44,6 +44,6 @@ Trang chủ có 4 chủ đề và 9 đường dẫn xem trước. Mỗi mẫu c�
 
 ## RC6 · 27/12/2026
 
-- /register creates a Thanh Mai display profile for an authenticated ChatGPT identity. /login uses the hosting provider's session. Private Site restrictions remain in force. Neither page stores passwords or grants Site access.
-- Tùy chọn → Nhạc nền supports four local tracks, automatic per-template selection, silence and user MP3 files (8 MiB per track, up to five uploads per invitation). Save and publish to update the guest-facing version. Files remain attached to the invitation even if no longer selected. Unpublish to revoke guest access. Changes reuse the existing media table. No schema change.
+- /register adds a password to the current customer profile. /login checks that password for enrolled users. Each successful login replaces the previous session (7 days). Logout ends the Thanh Mai session only.
+- Tùy chọn → Nhạc nền supports four local tracks, automatic per-template selection, silence and user MP3 files (8 MiB per track, up to seven uploads per invitation). Save and publish to update the guest-facing version. Files remain attached to the invitation even if no longer selected. Unpublish to revoke guest access. Changes reuse the existing media table. No schema change. Wedding Playlist entries are title suggestions only. Supply licensed MP3 files per invitation.
 - 17 art directions in main.js and fonts/scene.css compose separate opening, story, gallery and closing transitions over shared invitation sections. Motion and sound are initiated by a deliberate open gesture. The reduced-motion and skip paths remain available.

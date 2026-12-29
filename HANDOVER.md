@@ -12,3 +12,9 @@ Browser-native HTML/CSS/JS in web/, Cloudflare Worker API in worker/, D1 relatio
 - Confirm commercial rights for brand, images, fonts and customer uploads; no competitor asset copying. Verify licenses and ownership with the restaurant.
 - Contracts, accounting, real payment provider integration, signature verification, refunds, reconciliation and anti-abuse controls require separate approval and testing. Sandbox order prices and package durations are proposals, not a published commercial tariff. Do not turn on real transactions.
 - Test browser/device coverage (physical iOS/Android, low-memory, poor connections), accessibility, load and security review. Validate backups and disaster recovery. The private pilot is not yet a commercial release.
+
+## Customer enrollment and manual activation
+
+Before rollout, back up D1 and rehearse 0003_accounts.sql on a copy. Apply the migration in a transaction with the other migrations in sequence. Verify order counts, unique pending index and foreign keys. This migration rebuilds orders to extend the status check. Historical paid_test rows remain separate. Only admin can grant active status. Neither status proves payment.
+
+Validate PBKDF2-SHA256 (600000 iterations), CPU budget, trusted host headers and Secure cookie forwarding on staging before enrolling users. Provide an identity recovery process before commercial use. No OTP or reset endpoint is included. Customer enrollment does not replace the private Site gate or ADMIN_EMAIL.
