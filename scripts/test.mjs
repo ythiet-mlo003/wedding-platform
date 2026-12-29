@@ -34,15 +34,19 @@ assert.equal(a.config.scenes.length,4);
 await get(path,{method:'PUT',data:{version:a.version-1,customerLabel:a.customerLabel,expires:a.expires,config}},409);
 a=await j(path+'/publish',{method:'POST',data:{version:a.version}});
 let html=await (await get(live,{auth:false})).text();assert.match(html,/Bản nháp đã chỉnh/);assert.ok(!html.includes('INTERNAL_ONLY'));assert.ok(!html.includes('<script>alert(1)</script>'));assert.match(html,/\\u003cscript/);assert.match(html,/\/m\/[^/]+\//);
+assert.ok(html.includes('<meta property="og:title" content="Bản nháp đã chỉnh">'));
+assert.ok(html.includes('<meta property="og:description" content="Thiệp mời Thanh Mai · '+config.date.split('-').reverse().join('/')+'">'));
+assert.ok(html.includes('<meta property="og:image" content="'+origin+'/m/'+a.slug+'/'+m.id+'">'));
 await get('/m/'+a.slug+'/'+m.id,{auth:false});
 const rsvp={guest:'Khách thử',attending:true,party:2,wish:'Chúc mừng!',consent:true,requestKey:crypto.randomUUID()};
 await get('/api/rsvp/'+a.slug,{method:'POST',data:rsvp,auth:false},201);
 await get('/api/rsvp/'+a.slug,{method:'POST',data:rsvp,auth:false},200);
 await get('/api/rsvp/'+a.slug,{method:'POST',data:{...rsvp,consent:false},auth:false},400);
 a=await j(path);assert.equal(a.rsvps.length,1);assert.equal(a.rsvps[0].party,2);
-config=structuredClone(a.config);config.title='Phiên bản mới';a=await j(path,{method:'PUT',data:{version:a.version,customerLabel:a.customerLabel,expires:a.expires,config}});
+config=structuredClone(a.config);config.title='Phiên bản mới & "Hẹn gặp" <3';a=await j(path,{method:'PUT',data:{version:a.version,customerLabel:a.customerLabel,expires:a.expires,config}});
 assert.match(await (await get(live,{auth:false})).text(),/Bản nháp đã chỉnh/);assert.match(await (await get('/preview/'+id)).text(),/Phiên bản mới/);
-a=await j(path+'/publish',{method:'POST',data:{version:a.version}});assert.match(await (await get(live,{auth:false})).text(),/Phiên bản mới/);
+assert.ok((await (await get('/preview/'+id)).text()).includes('og:title" content="Thiệp mẫu · Nhà Hàng Thanh Mai"'));
+a=await j(path+'/publish',{method:'POST',data:{version:a.version}});assert.match(await (await get(live,{auth:false})).text(),/og:title" content="Phiên bản mới &amp; &quot;Hẹn gặp&quot; &lt;3"/);
 a=await j(path+'/unpublish',{method:'POST',data:{version:a.version}});await get(live,{auth:false},404);await get('/m/'+a.slug+'/'+m.id,{auth:false},404);await get('/api/rsvp/'+a.slug,{method:'POST',data:rsvp,auth:false},404);
 await get(path+'/archive',{method:'POST',data:{version:a.version}});await get(path);await get(path+'/publish',{method:'POST',data:{version:a.version+1}},409);
 for(const p of ['/','/styles.css','/data.js','/main.js','/admin.css','/admin.js','/fonts/inter-regular.woff','/fonts/cormorant-bold.woff','/invitation.html'])await get(p);
@@ -183,6 +187,9 @@ for (const [key,template] of Object.entries(templatesJSON)){
  assert.equal(updated.config.typeStyle,typeStyle);
  assert.equal((await j(endpoint)).config.guestName,'Nguyễn Ánh Tuyết');
  assert.ok((await (await get('/preview/'+draft.id)).text()).includes('"typeStyle":"'+typeStyle+'"'));
+ assert.equal(template.coverMobile,'assets/'+code.toLowerCase()+'-mobile.webp');
+ const mobileSize=(await fs.stat('web/'+template.coverMobile)).size;
+ assert.ok(mobileSize>=60000&&mobileSize<=80000,code+' mobile cover exceeds the size budget');
  for(const asset of new Set([template.cover,template.coverMobile,template.portrait,...template.album,...template.scenes.map(s=>s.image)])){
   const assetResponse=await call('/'+asset);assert.equal(assetResponse.status,200,asset);assert.equal(assetResponse.headers.get('Content-Type'),'image/webp');
  }
@@ -195,6 +202,17 @@ for (const [key,template] of Object.entries(templatesJSON)){
  }
 }
 assert.equal(new Set(Object.values(templatesJSON).map(item=>item.coverMobile)).size,17);
+assert.match(www,/<audio id="score" preload="none" loop><\/audio>/);
+for(const path of ['/','/studio','/invitation.html','/admin','/login','/account']){
+ const head=(await (await get(path)).text()).split('</head>')[0];
+ assert.match(head,/<meta name="theme-color" content="#[a-f0-9]{6}">/i);
+ assert.match(head,/<meta property="og:title" content="[^"]+">/);
+ assert.match(head,/<meta property="og:description" content="[^"]+">/);
+ const image=head.match(/<meta property="og:image" content="([^"]+)">/)?.[1];
+ assert.ok(image?.startsWith(origin+'/assets/'),path);
+ await get(new URL(image).pathname,{auth:false});
+}
+console.log('PASS mobile: 17 matching mobile covers within 60–80 KB, lazy audio markup, six HTML metadata sets, published Open Graph and draft isolation.');
 assert.deepEqual(categoryCounts,{wedding:5,birthday:4,house:4,baby:4});
 assert.equal(fontKeys.size,12);
 for (const match of faces.matchAll(/url\(['"]?(\/fonts\/[a-z0-9-]+\.woff2)/g)){
