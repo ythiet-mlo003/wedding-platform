@@ -10,12 +10,13 @@ function imageFormat(img){
 document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement)imageFormat(e.target)},true);
 
 const prefers=matchMedia("(prefers-reduced-motion: reduce)");
+const phone=matchMedia("(max-width: 760px)");
 const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>Array.from(p.querySelectorAll(s));
 const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,n));
 const easing=(a,b,t)=>{let x=clamp((t-a)/(b-a));return x*x*(3-2*x)};
 const theme=window.TM_THEME;
 let state=theme?{...theme,album:[...theme.album],extra:[],motion:theme.motion||"cinematic"}:null;
-let motionOverride=false,observer,frame=0,sceneElements=[],dots=[],objectUrls=[],coverUrl=null,openHandler=null,lightboxTrigger=null;
+let motionOverride=false,observer,frame=0,sceneElements=[],dots=[],objectUrls=[],coverUrl=null,openHandler=null;
 const enableMotion=()=>!prefers.matches&&!motionOverride&&state?.motion!=="still";
 const cinematic=()=>enableMotion()&&state?.motion==="cinematic";
 function visibilityObserver(){
@@ -32,6 +33,7 @@ function updateMotion(){
  root.classList.toggle("motion-reduced",!enableMotion());
  const button=$("#motion-toggle");
  if(button){const disabled=prefers.matches;button.disabled=disabled;button.setAttribute("aria-pressed",String(!enableMotion()));button.setAttribute("aria-label",disabled?"Hệ thống đã giảm chuyển động":enableMotion()?"Giảm chuyển động":"Bật chuyển động");button.title=disabled?"Hệ thống đã giảm chuyển động":enableMotion()?"Giảm chuyển động":"Bật chuyển động";button.querySelector(".motion-text").textContent=enableMotion()?"Chuyển động":"Tĩnh"}
+ if(button)button.querySelector(".motion-mobile").textContent=enableMotion()?"Hiệu ứng":"Đã giảm";
  if(!cinematic()){
   const hero=$(".hero-sequence");if(hero)hero.removeAttribute("style");
   sceneElements.forEach(el=>el.removeAttribute("style"));
@@ -85,14 +87,38 @@ function tick(){
 }
 function fmtDate(){const parts=state.date.split("-");return parts[2]+" · "+parts[1]+" · "+parts[0]}
 function eventDate(){return new Date(state.date+"T"+state.time+":00+07:00")}
+function fillCovers(){
+ const template=Object.values(themes).find(item=>item.code===state.code);
+ const current=state.coverMobile||state.cover;
+ let mobile=current,desktop=current;
+ if(template){
+  const legacy=template.code==='TM01'?'assets/wedding-mobile.webp':template.cover;
+  const path=current.replace(/^\//,'');
+  // Existing default paths get the mobile export. Customer uploads keep their original references.
+  if(path===legacy||path===template.coverMobile){
+   mobile='/'+template.coverMobile;
+   desktop='/'+legacy;
+  }
+ }
+ const envelope=$('#envelope [data-image=coverMobile]');
+ const hero=$('.first-layer [data-srcset=coverMobile]');
+ envelope.src=phone.matches?mobile:desktop;
+ hero.srcset=mobile;
+}
 function fillText(){
  const audio=$('#score'),music=state.music&&state.music!=='auto'?state.music:defaultSong(state.code);
  const src=music==='off'?'':music.startsWith('/')?music:'/assets/'+music+'.mp3';
  $('#music').hidden=!src;
- if(src!==audio.getAttribute('src')){audio.pause();if(src)audio.src=src;else audio.removeAttribute('src')}
+ if(src!==(audio.dataset.src||'')){
+  audio.dataset.src=src;
+  audio.pause();
+  if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load()}
+ }
  document.body.dataset.type=state.typeStyle||'great-vibes';renderEvent();renderExtras();
  document.body.dataset.palette=state.palette||({wedding:"wine",birthday:"rose",house:"garden",baby:"sky"})[state.kind]||"wine";document.body.dataset.layout=state.layout||"cinema";
  document.body.dataset.theme=state.kind;
+ const themeColor=$('meta[name="theme-color"]');
+ if(themeColor)themeColor.content=getComputedStyle(document.body).getPropertyValue('--accent-dark').trim()||themeColor.content;
  document.title=state.title+" | "+state.name;
  if(state.serverMode){const f=state.features||{};$(".chapter-intro").hidden=f.story===false;$(".story-sequence").hidden=f.story===false;$(".gallery-section").hidden=f.gallery===false;$(".rsvp-section").hidden=f.rsvp===false;$(".countdown").hidden=f.countdown===false;$("#event-address").hidden=!state.address;
  const map=$("#map-link");map.hidden=true;map.removeAttribute("href");
@@ -103,18 +129,24 @@ function fillText(){
  const d=eventDate();const label=new Intl.DateTimeFormat("vi-VN",{dateStyle:"full",timeZone:"Asia/Ho_Chi_Minh"}).format(d);
  $$("[data-event-time]").forEach(el=>el.textContent=label+" · "+state.time);
 
- $$("[data-srcset]").forEach(el=>{let key=el.dataset.srcset;if(state[key])el.srcset=state[key]});
- $$("[data-image]").forEach(el=>{let key=el.dataset.image;if(state[key])el.src=state[key]});
+ fillCovers();
+ $$("[data-image]:not([data-image=coverMobile])").forEach(el=>{let key=el.dataset.image;if(state[key])el.src=state[key]});
  $$("[data-album-index]").forEach(el=>{let i=Number(el.dataset.albumIndex);el.src=state.album[i%state.album.length]});
 }
-function galleryItem(src,i){const b=document.createElement("button");b.type="button";b.className="gallery-item reveal";b.dataset.img=src;b.setAttribute("aria-label","Xem ảnh "+(i+1));const img=document.createElement("img");img.src=src;img.alt="Khoảnh khắc "+(i+1);img.loading="lazy";img.decoding="async";b.append(img);return b}
+function galleryItem(src,i){
+ const b=document.createElement("button");
+ b.type="button";b.className="gallery-item reveal";b.dataset.img=src;b.setAttribute("aria-label","Xem ảnh "+(i+1));
+ const img=document.createElement("img");
+ img.alt="Khoảnh khắc "+(i+1);img.loading="lazy";img.decoding="async";img.src=src;
+ b.append(img);return b;
+}
 function buildScenes(){
  const shots=$("#story-shots"),ind=$("#scene-indicator");
  shots.replaceChildren();ind.replaceChildren();
  const content=state.scenes;
  content.forEach((s,i)=>{
   const article=document.createElement("article");article.className="story-shot";article.dataset.effect=s.effect||"fade";
-  const img=document.createElement("img");img.src=s.image;img.alt="";img.loading="lazy";img.decoding="async";
+  const img=document.createElement("img");img.alt="";img.loading="lazy";img.decoding="async";img.src=s.image;
   const copy=document.createElement("div");copy.className="shot-copy";
   const label=document.createElement("p");label.className="eyebrow";label.textContent=s.label;
   const heading=document.createElement("h2");heading.textContent=s.title;
@@ -136,10 +168,22 @@ function countdown(){
 function setupEnvelope(){
  const player=$('#player'),music=$('#music'),score=$('#score'),note=$('#play-note');
  let raf=0,last=0,y=0,ready=false,interrupted=false;
- const syncAudio=()=>{music.setAttribute('aria-label',score.paused?'Bật nhạc':'Tắt nhạc');music.setAttribute('aria-pressed',String(!score.paused))};
+ const syncAudio=()=>{music.setAttribute('aria-label',score.paused?'Bật nhạc':'Tắt nhạc');music.setAttribute('aria-pressed',String(!score.paused));if(!score.paused)note.textContent=''};
  score.volume=.44;
  for(const event of ['play','pause','ended'])score.addEventListener(event,syncAudio);
- function play(){note.textContent='';score.play().catch(e=>{if(e.name==='AbortError')return;syncAudio();note.textContent='Chạm vào loa để bật nhạc.'})}
+ function play(){
+  const src=score.dataset.src;
+  if(!src)return;
+  note.textContent='';
+  if(score.getAttribute('src')!==src)score.setAttribute('src',src);
+  else if(score.error)score.load();
+  score.play().catch(error=>{
+   if(error.name==='AbortError'||score.dataset.src!==src)return;
+   syncAudio();
+   music.setAttribute('aria-label','Bật lại nhạc');
+   note.textContent='Chưa phát được nhạc. Chạm lại vào loa.';
+  });
+ }
  music.onclick=()=>score.paused?play():score.pause();
  function stop(){interrupted=true;cancelAnimationFrame(raf);raf=0;}
  function advance(t){
@@ -149,15 +193,16 @@ function setupEnvelope(){
  if(scrollY+innerHeight>=document.documentElement.scrollHeight-2||document.hidden)return stop();
  raf=requestAnimationFrame(advance)
  }
- function start(){if(!ready)return;last=0;y=scrollY;if(y+innerHeight>=document.documentElement.scrollHeight-2)y=0;
+ function start(){if(!ready||phone.matches)return;last=0;y=scrollY;if(y+innerHeight>=document.documentElement.scrollHeight-2)y=0;
  raf=requestAnimationFrame(advance)}
- document.addEventListener('keydown',e=>{if(ready&&e.code==='Space'&&!e.repeat&&[document.body,main].includes(e.target)){e.preventDefault();raf?stop():start()}});
+ document.addEventListener('keydown',e=>{if(ready&&!phone.matches&&e.code==='Space'&&!e.repeat&&[document.body,main].includes(e.target)){e.preventDefault();raf?stop():start()}});
  const interrupt=e=>{if(!player.contains(e.target))stop()};
  for(const evt of ['wheel','touchstart','pointerdown','focusin'])document.addEventListener(evt,e=>{if(e.target!==main)interrupt(e)},{passive:true});
  document.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End','Escape','Tab'].includes(e.key))stop()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();score.pause()}});
  window.addEventListener('pagehide',()=>{stop();score.pause()});
  prefers.addEventListener?.('change',()=>{if(prefers.matches)stop()});
+ phone.addEventListener?.('change',()=>{fillCovers();if(phone.matches)stop()});
 
  const envelope=$("#envelope"),main=$("#invitation-main");
  const immerse=()=>{document.body.classList.add('immersive');document.querySelector('.invite-bar').hidden=true;document.querySelector('.scroll-progress').hidden=true};
@@ -165,7 +210,7 @@ function setupEnvelope(){
  if(state.features?.envelope===false||(state.serverMode==="preview"&&window.parent!==window)){immerse();envelope.hidden=true;ready=true;player.hidden=window.parent!==window;return}
  envelope.classList.add("active");main.inert=true;document.body.style.overflowY="hidden";
  let opened=false;
- function open(immediate=false){if(opened)return;opened=true;interrupted=false;immerse();if(!immediate&&score.hasAttribute("src"))play();
+ function open(immediate=false){if(opened)return;opened=true;interrupted=false;immerse();if(!immediate)play();
  if(enableMotion()&&!immediate){
   const split=['TM10','TM03'].includes(state.code);
   if(split&&envelope.animate){
@@ -188,6 +233,52 @@ function setupEnvelope(){
  $("#skip-envelope").addEventListener("click",()=>open(true));
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&envelope.classList.contains("active")&&!$("#editor")?.open)open(true)})
 }
+function setupFormViewport(){
+ const forms=[$('#rsvp-form'),$('#book-form')];
+ const viewport=window.visualViewport;
+ let fullHeight=innerHeight,previousWidth=innerWidth,pending=0,ensureFocus=false;
+ function update(){
+  pending=0;
+  const active=document.activeElement;
+  const form=forms.find(item=>item.contains(active)&&active.matches('input:not([type=checkbox],[type=radio]),textarea,select'));
+  if(Math.abs(previousWidth-innerWidth)>24){fullHeight=innerHeight;previousWidth=innerWidth}
+  if(!form)fullHeight=innerHeight;
+  else fullHeight=Math.max(fullHeight,innerHeight);
+  const top=viewport?.offsetTop||0;
+  const height=viewport?.height||innerHeight;
+  const bottom=top+height;
+  const keyboard=phone.matches&&form&&(viewport?.scale||1)<=1.01&&fullHeight-height>105;
+  forms.forEach(item=>item.toggleAttribute('data-keyboard',Boolean(keyboard&&item===form)));
+  root.style.setProperty('--keyboard-inset',keyboard?Math.max(0,innerHeight-bottom)+'px':'0px');
+  if(keyboard&&ensureFocus){
+   const field=active.getBoundingClientRect();
+   const submit=$('button[type=submit]',form);
+   const upper=top+14;
+   const lower=bottom-(submit?.offsetHeight||44)-22;
+   const delta=field.top<upper?field.top-upper:field.bottom>lower?field.bottom-lower:0;
+   if(delta)window.scrollBy({top:delta,behavior:'instant'});
+  }
+  ensureFocus=false;
+ }
+ function schedule(keepField=false){
+  ensureFocus ||= keepField;
+  if(!pending)pending=requestAnimationFrame(update);
+ }
+ for(const form of forms){
+  form.addEventListener('focusin',()=>schedule(true));
+  form.addEventListener('focusout',()=>schedule());
+ }
+ viewport?.addEventListener('resize',()=>schedule(true),{passive:true});
+ viewport?.addEventListener('scroll',()=>schedule(),{passive:true});
+ window.addEventListener('resize',()=>schedule(true),{passive:true});
+}
+function showMobileFormResult(result,outcome){
+ if(!phone.matches)return;
+ result.dataset.result=outcome;
+ result.tabIndex=-1;
+ result.focus({preventScroll:true});
+ requestAnimationFrame(()=>result.scrollIntoView({block:'center',behavior:'instant'}));
+}
 function setupRSVP(){
  const form=$("#rsvp-form"),party=$("#party"),result=$("#rsvp-result"),name=$("#guest");
  function sync(){const yes=form.elements.attending.value==="yes";party.options[0].disabled=yes;for(let i=1;i<party.options.length;i++)party.options[i].disabled=!yes;party.value=yes?(Number(party.value)>0?party.value:"1"):"0";party.disabled=!yes}
@@ -197,9 +288,12 @@ function setupRSVP(){
  if(state.serverMode==="published"){ $("#guest-label").textContent="Tên khách mời";name.placeholder="Tên của bạn";$("#rsvp-intro").textContent="Cho chúng mình biết bạn có thể tham dự không nhé.";$("#rsvp-notice").textContent="Thông tin phản hồi được lưu để người tổ chức theo dõi số lượng khách. Không công khai tên hay lời chúc.";$("#consent-row").hidden=false;$("#consent").required=true;$("#rsvp-submit").textContent="Gửi xác nhận"; }
  form.addEventListener("submit",async e=>{e.preventDefault();if(sending)return;if(!name.value.trim()){name.setCustomValidity("Vui lòng nhập tên.");name.reportValidity();return}
  const yes=form.elements.attending.value==="yes",count=Number(party.value);if(yes&&(!Number.isInteger(count)||count<1||count>5))return;
- if(state.serverMode==="published"){sending=true;$("#rsvp-submit").disabled=true;try{const r=await fetch("/api/rsvp/"+state.slug,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({guest:name.value,attending:yes,party:yes?count:0,wish:$("#wish").value,consent:$("#consent").checked,requestKey:key})});const out=await r.json();if(!r.ok)throw Error(out.error||"Không gửi được phản hồi.");result.textContent="Cảm ơn bạn! Phản hồi của bạn đã được lưu.";form.reset();sync();key=crypto.randomUUID()}catch(err){result.textContent=err.message||"Vui lòng thử lại."}finally{sending=false;$("#rsvp-submit").disabled=false}
+ let outcome='success';
+ if(state.serverMode==="published"){sending=true;$("#rsvp-submit").disabled=true;try{const r=await fetch("/api/rsvp/"+state.slug,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({guest:name.value,attending:yes,party:yes?count:0,wish:$("#wish").value,consent:$("#consent").checked,requestKey:key})});const out=await r.json();if(!r.ok)throw Error(out.error||"Không gửi được phản hồi.");result.textContent="Cảm ơn bạn! Phản hồi của bạn đã được lưu.";form.reset();sync();key=crypto.randomUUID()}catch(err){outcome='error';result.textContent=err.message||"Vui lòng thử lại."}finally{sending=false;$("#rsvp-submit").disabled=false}
  }else{result.textContent=yes?"Đã mô phỏng xác nhận tham dự cho "+count+" người. Không có dữ liệu nào được gửi hoặc lưu.":"Đã mô phỏng phản hồi không tham dự.";form.reset();sync()}
- result.hidden=false;result.scrollIntoView({block:"nearest",behavior:enableMotion()?"smooth":"auto"});
+ result.hidden=false;
+ if(phone.matches)showMobileFormResult(result,outcome);
+ else result.scrollIntoView({block:"nearest",behavior:enableMotion()?"smooth":"auto"});
  });
  $("#demo-fields").disabled=false;sync()
 }
@@ -213,13 +307,39 @@ function setupCalendar(){
  })
 }
 function setupLightbox(){
- const cycle=delta=>{const list=$$('#gallery-grid .gallery-item'); if(!list.length)return;lightboxTrigger=list[(list.indexOf(lightboxTrigger)+delta+list.length)%list.length];img.src=lightboxTrigger.dataset.img;img.alt=$('img',lightboxTrigger).alt};
+ const d=$('#lightbox'),img=$('#lightbox-img'),close=$('#close-lightbox');
+ let opener=null,current=null,returnY=0,touch=null;
+ function showImage(button){current=button;img.src=button.dataset.img;img.alt=$('img',button).alt}
+ const cycle=delta=>{const list=$$('#gallery-grid .gallery-item');if(list.length)showImage(list[(list.indexOf(current)+delta+list.length)%list.length])};
  $('#previous').onclick=()=>cycle(-1);$('#next').onclick=()=>cycle(1);
- $('#lightbox').onkeydown=e=>{if(e.key==='ArrowLeft')cycle(-1);if(e.key==='ArrowRight')cycle(1)};
- let start;$('#lightbox').ontouchstart=e=>start=e.touches[0].clientX;$('#lightbox').ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>55)cycle(dx<0?1:-1)};
-
- const d=$("#lightbox"),img=$("#lightbox-img");$("#gallery-grid").addEventListener("click",e=>{const b=e.target.closest(".gallery-item");if(!b)return;lightboxTrigger=b;img.src=b.dataset.img;img.alt=$("img",b).alt;d.showModal();$("#close-lightbox").focus()});
- $("#close-lightbox").addEventListener("click",()=>d.close());d.addEventListener("click",e=>{if(e.target===d)d.close()});d.addEventListener("close",()=>{img.removeAttribute("src");lightboxTrigger?.focus()})
+ d.onkeydown=e=>{if(e.key==='ArrowLeft')cycle(-1);if(e.key==='ArrowRight')cycle(1)};
+ d.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+ d.addEventListener('touchcancel',()=>{touch=null},{passive:true});
+ d.addEventListener('touchend',e=>{
+  const start=touch;touch=null;
+  if(!start)return;
+  const end=[...e.changedTouches].find(point=>point.identifier===start.identifier);
+  if(!end)return;
+  const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)cycle(dx<0?1:-1);
+ },{passive:true});
+ $('#gallery-grid').addEventListener('click',e=>{
+  const button=e.target.closest('.gallery-item');
+  if(!button||d.open)return;
+  opener=button;returnY=scrollY;
+  showImage(button);d.showModal();
+  if(phone.matches)close.focus({preventScroll:true});
+  else close.focus();
+ });
+ close.addEventListener('click',()=>d.close());
+ d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ d.addEventListener('close',()=>{
+  img.removeAttribute('src');touch=null;
+  if(phone.matches){
+   opener?.focus({preventScroll:true});
+   if(scrollY!==returnY)window.scrollTo({top:returnY,behavior:'instant'});
+  }else current?.focus();
+ });
 }
 function setupEditor(){
  const editor=$("#editor"),form=$("#editor-form"),error=$("#editor-error"),note=$("#file-note"),title=$("#edit-title"),date=$("#edit-date"),time=$("#edit-time"),venue=$("#edit-venue"),motion=$("#edit-motion"),cover=$("#cover-files"),files=$("#scene-files"),fields=$("#editor-fields");
@@ -264,7 +384,7 @@ function setupLanding(){
  $$(".filter-chip").forEach(chip=>chip.addEventListener("click",()=>{const type=chip.dataset.filter;$$(".filter-chip").forEach(c=>{c.classList.toggle("active",c===chip);c.setAttribute("aria-pressed",String(c===chip))});$$(".sample-card").forEach(card=>card.hidden=type!=="all"&&card.dataset.category!==type)}))
 }
 if(state){
- fillText();buildScenes();setupBook();setupEnvelope();setupRSVP();setupCalendar();setupLightbox();
+ fillText();buildScenes();setupBook();setupEnvelope();setupRSVP();setupFormViewport();setupCalendar();setupLightbox();
  if(state.serverMode){$("#edit-open").hidden=true;$("#gallery-add").hidden=true;$("#editor").remove();const back=$(".back-link");if(state.serverMode==="preview"){back.href=state.previewBack||"/studio";back.textContent=state.previewBack==="/admin"?"‹ Admin":"‹ Thiệp của tôi";$(".mini-footer").textContent="Bản nháp riêng tư · Nhà Hàng Thanh Mai";$("#closing-link").hidden=true}else{back.hidden=true;$(".invite-brand").textContent="THANH MAI · THIỆP MỜI";$("#closing-link").hidden=true;$(".mini-footer").textContent="Thiệp mời · Nhà Hàng Thanh Mai";$("#calendar-download").textContent="Lưu sự kiện vào lịch"}document.body.classList.add("server-ready")}else{setupEditor();
  const use=document.createElement('a');use.className='btn light';use.textContent='Dùng mẫu này';use.href='/create?theme='+encodeURIComponent(new URLSearchParams(location.search).get('theme')||'wedding');$('#closing-link').after(use)
  }
@@ -334,7 +454,7 @@ function renderExtras(){
  if(c.kind!=='wedding')continue;
  if(c.serverMode&&(!c[key]||!/^\/(api\/(admin|customer)\/media|m)\//.test(c[key])))continue;
  const d=document.createElement('details'),summary=document.createElement('summary'),img=document.createElement('img'),a=document.createElement('a');
- summary.textContent=label;img.src=c.serverMode?c[key]:"/assets/"+key+".png";img.alt='QR mừng cưới · '+label;a.href=img.src;a.download=key;a.textContent='Tải ảnh QR';d.append(summary,img,a);codes.append(d)
+ summary.textContent=label;img.loading='lazy';img.src=c.serverMode?c[key]:"/assets/"+key+".png";img.alt='QR mừng cưới · '+label;a.href=img.src;a.download=key;a.textContent='Tải ảnh QR';d.append(summary,img,a);codes.append(d)
  }
  nodes.q.hidden=!codes.childElementCount
 }
@@ -345,10 +465,11 @@ function setupBook(){
  if(live&&state.features?.guestbook)fetch(path).then(r=>r.json()).then(rows=>rows.reverse().forEach(x=>show(x.guest,x.message))).catch(()=>out.textContent='Chưa tải được lời chúc.');
  if(!state.serverMode){show('Hà My',state.kind==='wedding'?'Chúc hai bạn luôn tìm thấy niềm vui trong từng ngày bên nhau!':'Chúc cả nhà có một ngày thật nhiều tiếng cười!');out.textContent='Lời chúc minh họa · bản xem thử không lưu dữ liệu.'}
  let key=crypto.randomUUID();
- form.onsubmit=async e=>{e.preventDefault();const data=new FormData(form),guest=data.get('author').trim(),message=data.get('message').trim(),btn=$('button',form);if(!guest||!message){out.textContent='Hãy điền tên và lời chúc.';return}
+ form.onsubmit=async e=>{e.preventDefault();const data=new FormData(form),guest=data.get('author').trim(),message=data.get('message').trim(),btn=$('button',form);if(btn.disabled)return;if(!guest||!message){out.textContent='Hãy điền tên và lời chúc.';showMobileFormResult(out,'error');return}
  btn.disabled=true;
+ let outcome='success';
  try{if(live){const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guest,message,consent:true,requestKey:key})});if(!res.ok)throw Error((await res.json()).error);out.textContent='Đã gửi lời chúc, chờ chủ thiệp duyệt.'}
- else{show(guest,message);out.textContent='Chỉ xem thử trên thiết bị này.'}key=crypto.randomUUID();form.reset()}catch(err){out.textContent=err.message||'Vui lòng thử lại.'}finally{btn.disabled=false}}
+ else{show(guest,message);out.textContent='Chỉ xem thử trên thiết bị này.'}key=crypto.randomUUID();form.reset()}catch(err){outcome='error';out.textContent=err.message||'Vui lòng thử lại.'}finally{btn.disabled=false;showMobileFormResult(out,outcome)}}
 }
 
 function defaultSong(code){return ['TM01','TM03'].includes(code)?'loi-hen':['TM10','TM05','TM15'].includes(code)?'tra':['TM02','TM11','TM17','TM08'].includes(code)?'bien':'vui'}
