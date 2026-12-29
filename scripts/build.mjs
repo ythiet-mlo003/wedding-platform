@@ -13,6 +13,6 @@ async function walk(dir){
 await walk('web');
 await fs.rm('dist',{recursive:true,force:true});
 await fs.mkdir('dist/server',{recursive:true});
-const source=(await fs.readFile('worker/commerce.mjs','utf8'))+'\n'+await fs.readFile('worker/index.mjs','utf8');
+const source=(await fs.readFile('worker/access.mjs','utf8'))+'\n'+(await fs.readFile('worker/commerce.mjs','utf8'))+'\n'+await fs.readFile('worker/index.mjs','utf8');
 await fs.writeFile('dist/server/index.js','const ASSETS='+JSON.stringify(assets)+';\nconst TEMPLATES='+await fs.readFile('worker/templates.json','utf8')+';\n'+source);
 console.log('Built Worker with',Object.keys(assets).length,'embedded assets.');
