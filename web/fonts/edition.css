@@ -38,6 +38,8 @@ body.landing .occasions h1{font-size:clamp(32px,4.6vw,78px);line-height:1.4}
 .landing .sample-card:is([data-face=mali],[data-face=comfortaa],[data-face=viaoda-libre],[data-face=playfair-display],[data-face=quicksand]) b{font-size:clamp(23px,2.3vw,42px)}
 .landing .sample-info .try{width:100%;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:12px}.landing .sample-info .btn{width:auto}
 .landing .sample-info h3{font-size:clamp(22px,2.1vw,32px);line-height:1.32}
+.landing .filter-hint{display:none}
+.invitation :is(.invite-brand-mobile,.motion-mobile){display:none}
 .landing .sample-label,.landing .sample-overlay small{font-weight:600;letter-spacing:.12em}
 body .font-choice{padding:18px 14px;text-align:center;overflow-wrap:anywhere;color:var(--deep);background:var(--paper);font:var(--weight,400) 36px/1.4 var(--display,serif);text-wrap:balance;border:1px solid var(--line);border-radius:10px;margin:8px auto 18px}
 .font-choice[data-face=clean]{--display:'Be Vietnam Pro'}.font-choice:is([data-face=romance],[data-face=book]){--display:Cormorant,serif;--weight:700}.font-choice[data-face=romance]{font-style:italic}.font-choice[data-face=book]{--weight:700}.font-choice[data-face=script]{--display:'Dancing Script'}
@@ -45,6 +47,7 @@ body #template-choices .template-choice div{flex-wrap:wrap;gap:6px 4px;line-heig
 body #template-choices .template-choice span{flex:1 1 65%;overflow-wrap:anywhere}
 body #template-choices .template-choice a{flex-basis:100%;text-align:center;padding:6px 0}
 body #template-choices .template-choice img{object-position:center 38%}
+body #template-choices .template-choice picture{display:contents}
 body #template-choices{grid-template-columns:repeat(auto-fit,minmax(min(140px,44%),1fr));max-height:48svh;overflow:auto}
 body #template-choices label{min-width:0}
 body .template-choice input{flex-shrink:0}
@@ -113,43 +116,52 @@ body.invitation[data-design=TM17][data-palette=noir]{--accent-dark:#172443;--sof
  .landing .sample-info{padding:11px 0 0;gap:9px}
  .landing .sample-info h3{font-size:clamp(17px,4.6vw,26px);line-height:1.27;margin:4px 0;min-height:2.55em;overflow-wrap:anywhere;text-wrap:balance}
  .landing .sample-info p:not(.sample-label),.landing .sample-overlay small{display:none}
- .landing .sample-label{font-size:9px;letter-spacing:.08em}
+ .landing .sample-label{font-size:12px;letter-spacing:.045em}
  .landing .sample-card .sample-overlay b{font-size:clamp(24px,6.7vw,35px);overflow-wrap:anywhere}
  .landing .sample-card:is([data-face=mali],[data-face=comfortaa],[data-face=viaoda-libre],[data-face=playfair-display],[data-face=quicksand]) b{font-size:clamp(16px,4.5vw,28px)}
- .landing .sample-card .sample-overlay{padding:10px 5px}
- .landing .sample-overlay span{font-size:9px;letter-spacing:.07em}
+ .landing .sample-card .sample-overlay{padding:12px 8px}
+ .landing .sample-overlay b{max-width:100%;overflow-wrap:anywhere}
+ .landing .sample-overlay span{font-size:12px;letter-spacing:.02em;line-height:1.35}
  .landing .sample-info .try{flex-wrap:wrap;gap:0;text-align:center}
  .landing .try a,.landing .try .btn{display:flex;align-items:center;justify-content:center;width:100%;font-size:13px;min-height:40px;padding:6px 5px}
  .landing .try .btn{order:-1}
- .landing .filter{flex-wrap:wrap;gap:7px}
- .landing .filter-chip{padding:8px 12px;font-size:13px}
+ .landing .filter{flex-wrap:nowrap;justify-content:flex-start;gap:7px;overflow-x:auto;padding:3px 3px 7px;scroll-padding-inline:3px;scrollbar-width:thin}
+ .landing .filter-chip{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:8px 12px;font-size:13px}
  .landing .section-title h2{font-size:36px}
  body .creation-dialog{max-width:calc(100vw - 16px)}
- .invite-bar .invite-brand{display:none}
- .invitation .invite-bar{height:var(--bar);padding-inline:12px;justify-content:space-between}
- .invitation .envelope{padding:12px clamp(10px,4vw,28px);overscroll-behavior:contain}
- .invitation .envelope-main{max-width:460px;margin-block:auto}
- body.invitation .envelope .folio{display:block;min-height:0;max-width:100%}
- body.invitation .envelope .folio>img{display:block;width:100%;height:clamp(160px,40svh,425px);object-position:50% 39%;object-fit:cover}
- body.invitation .envelope .folio.landscape-shot>img{height:auto;max-height:36svh;aspect-ratio:3/2;object-position:center}
- body.invitation .envelope .folio .folio-copy{padding:clamp(15px,2.7svh,28px) 15px;width:100%;min-width:0}
+ .invitation{--bar:calc(60px + env(safe-area-inset-top,0px))}
+ .invite-bar .invite-brand,.invitation .invite-bar .motion-icon{display:none}
+ .invitation .invite-bar{display:grid;grid-template-columns:minmax(52px,1fr) minmax(0,auto) minmax(0,1fr);height:var(--bar);padding:env(safe-area-inset-top,0px) clamp(8px,2.5vw,14px) 0;gap:4px}
+ .invitation .invite-bar .back-link{grid-column:1;grid-row:1;display:block;justify-self:start;min-height:44px;min-width:44px;max-width:100%;padding:10px 0;font-size:13px;line-height:24px;overflow:hidden;text-overflow:ellipsis}
+ .invitation .invite-brand-mobile{grid-column:2;grid-row:1;display:block;justify-self:center;min-width:max-content;font-size:13px;font-weight:700;text-align:center;white-space:nowrap}
+ .invitation .invite-bar .invite-actions{grid-column:3;grid-row:1;justify-self:end;gap:4px}
+ .invitation .invite-bar:has(#edit-open:not([hidden])){grid-template-columns:minmax(45px,1fr) auto auto;column-gap:clamp(6px,2vw,10px)}
+ .invitation .invite-bar .invite-actions button{justify-content:center;min-height:44px;min-width:44px;padding:6px clamp(5px,1.55vw,10px);font-size:13px;white-space:nowrap}
+ .invitation .invite-bar .motion-mobile{display:inline}
+ .invitation .envelope{--envelope-top:10px;--envelope-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:var(--envelope-top) clamp(10px,4vw,28px) var(--envelope-bottom);align-items:flex-start;overscroll-behavior:contain}
+ .invitation .envelope-main{max-width:460px;min-height:calc(100svh - var(--bar) - var(--envelope-top) - var(--envelope-bottom))}
+ body.invitation .envelope .folio{display:flex;flex-direction:column;min-height:inherit;max-width:100%;margin-block:0;align-items:stretch}
+ body.invitation .envelope .folio>img{display:block;flex:1 0 auto;width:100%;height:0;min-height:clamp(135px,27svh,265px);object-position:50% 39%;object-fit:cover}
+ body.invitation .envelope .folio.landscape-shot>img{object-position:center}
+ body.invitation .envelope .folio .folio-copy{flex:none;padding:clamp(14px,2.2svh,24px) 15px;width:100%;min-width:0}
  body.invitation .envelope .folio .folio-copy:before{display:none}
- body.invitation .folio-copy [data-text=opening]{margin:14px 0 4px;font-size:10px}
+ body.invitation .folio-copy [data-text=opening]{margin:10px 0 4px;font-size:12px}
  body.invitation .folio-copy [data-date-display]{font-size:12px;letter-spacing:.16em}
  body.invitation[data-type] .folio-copy strong{font-size:18px!important}
  body.invitation .folio-copy #open-button{min-height:44px;margin-top:16px;padding:10px 26px;font-size:14px}
- body.invitation .folio-copy #skip-envelope{font-size:12px;margin-top:3px;padding:6px}
- body.invitation .folio-copy .eyebrow{font-size:10px}
- body.invitation[data-type] .folio-copy h2{font-size:calc(clamp(36px,11vw,54px)*var(--ornament))!important;margin:6px 0 8px}
+ body.invitation .folio-copy #skip-envelope{min-height:44px;font-size:13px;margin-top:3px;padding:6px 10px}
+ body.invitation .folio-copy .eyebrow{font-size:12px}
+ body.invitation[data-type] .folio-copy h2{font-size:calc(clamp(36px,11vw,54px)*var(--ornament))!important;margin:6px 0 8px;max-width:100%;overflow-wrap:anywhere}
  body.invitation:is([data-design=TM03],[data-design=TM07]) .envelope .folio>img{height:100%;max-height:none}
- body.invitation:is([data-design=TM03],[data-design=TM07]) .envelope .folio .folio-copy{min-height:72svh;padding-inline:26px}
- body.invitation[data-design=TM04] .envelope .folio>img{width:auto;max-width:86%;height:30svh;aspect-ratio:1}
+ body.invitation:is([data-design=TM03],[data-design=TM07]) .envelope .folio .folio-copy{min-height:inherit;justify-content:flex-end;padding-inline:26px}
+ body.invitation[data-design=TM04] .envelope .folio>img{flex:none;width:min(82%,42svh);height:auto;aspect-ratio:1;margin:auto}
  body.invitation[data-design=TM04] .folio{padding-top:16px}
  body.invitation[data-design=TM09] .envelope .folio{border-radius:100px 0 64px}
  body.invitation[data-design=TM10] .envelope .folio{outline-offset:-7px}
  body.invitation[data-design=TM11] .envelope .folio>img{object-position:center 38%}
  body.invitation[data-design=TM12] .envelope .folio{padding:18px 8px 0}
- body.invitation[data-design=TM12] .envelope .folio>img{width:75%;max-height:34svh;margin:auto;object-position:50% 48%}
+ body.invitation[data-design=TM12] .envelope .folio>img{width:75%;margin:0 auto;object-position:50% 48%}
+ body.invitation:is([data-design=TM08],[data-design=TM13]) .envelope .folio>img{order:0}
  body.invitation[data-design=TM14] .envelope .folio{padding:12px 12px 2px}
  body.invitation[data-design=TM15] .envelope .folio>img{border-width:9px}
  body.invitation[data-design=TM15] .envelope .folio .folio-copy{text-align:center}
@@ -178,10 +190,11 @@ body.invitation[data-design=TM17][data-palette=noir]{--accent-dark:#172443;--sof
  body.invitation[data-type] :is(.intro-copy,.heading-block,.chapter-intro,.story-shot .shot-copy,#program,#gifts,#book,.details-card) h2{font-size:clamp(26px,7.6vw,36px)!important;line-height:1.36!important;overflow-wrap:anywhere}
  .invitation .gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;grid-auto-flow:dense}
  .invitation .gallery-grid button.gallery-item:nth-child(n){grid-column:span 1;aspect-ratio:2/3;border-radius:6px}
- .invitation .gallery-grid button.gallery-item.landscape-shot:nth-child(n),.invitation .gallery-grid button.gallery-item:only-child{grid-column:1/-1;aspect-ratio:auto}
- .invitation .gallery-grid .gallery-item.landscape-shot img,.invitation .gallery-grid .gallery-item:only-child img{width:100%;height:auto;object-fit:contain}
- .invitation .gallery-grid button.gallery-item:not(.landscape-shot):first-child{grid-column:1/-1;aspect-ratio:4/5}
- .invitation .gallery-grid .gallery-item img{object-position:center 40%}
+ .invitation .gallery-grid button.gallery-item:first-child{grid-column:1/-1;aspect-ratio:4/5}
+ .invitation .gallery-grid button.gallery-item:only-child{grid-column:1/-1;aspect-ratio:4/3}
+ .invitation .gallery-grid .gallery-item{min-height:44px;overflow:hidden;background:var(--soft)}
+ .invitation .gallery-grid .gallery-item img{position:absolute;inset:0;width:100%;height:100%;object-position:center 40%}
+ .invitation .gallery-grid .gallery-item.landscape-shot img{object-fit:contain;object-position:center}
  .invitation .gallery-section{padding:50px 16px}
  .invitation .gallery-section .heading-block{padding-inline:6px}
  .invitation .houses{margin:24px auto 0;gap:0}
@@ -197,11 +210,14 @@ body.invitation[data-design=TM17][data-palette=noir]{--accent-dark:#172443;--sof
  .invitation .closing-content .btn{font-size:14px;padding:10px 16px}
 }
 @media(max-height:680px) and (max-width:760px){
- body.invitation .envelope .folio>img{height:30svh}
+ body.invitation .envelope .folio>img{min-height:125px}
  body.invitation .envelope .folio .folio-copy{padding:13px 12px}
  body.invitation .folio-copy [data-text=opening]{margin-top:6px}
  body.invitation[data-type] .folio-copy h2{margin:2px auto;font-size:calc(35px*var(--ornament))!important}
  .invitation .envelope .folio .folio-copy #open-button{margin-top:10px}
+}
+@media(max-width:460px){
+ .landing .filter-hint{display:block;margin:0 0 3px;padding-inline:3px;color:var(--muted);font-size:12px}
 }
 @media(max-width:355px){
  .invitation .houses{display:grid;gap:18px}

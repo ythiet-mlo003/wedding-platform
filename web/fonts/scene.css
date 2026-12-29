@@ -23,11 +23,20 @@
 @media(max-width:760px){
 .landing .collection-grid .sample-card .sample-info{padding:10px 0 0;gap:4px}
 .landing .collection-grid .sample-card .try{justify-content:center;gap:1px}
-.landing .collection-grid .try a:not(.btn){font:400 12px 'Be Vietnam Pro',sans-serif;min-height:35px}
+.landing .collection-grid .try a:not(.btn){font:400 13px 'Be Vietnam Pro',sans-serif;min-height:44px}
+.landing .collection-grid .try .btn{min-height:44px}
 .landing .collection-grid .sample-info h3{font-size:clamp(16px,4.25vw,22px);min-height:2.6em;line-height:1.35}
-.landing .site-header .header-action{font-size:12px;padding:7px 13px}
+.landing .site-header{justify-content:initial;gap:8px;padding-inline:clamp(10px,3vw,20px)}
+.landing .site-header .wordmark{min-width:0;min-height:44px;gap:6px}
+.landing .site-header .wordmark strong{font-size:clamp(14px,4vw,19px);white-space:nowrap}
+.landing .site-header .wordmark small{font-size:12px;letter-spacing:.04em}
+.landing .site-header .monogram{flex:none}
+.landing .site-header .header-action{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;font-size:13px;padding:7px 11px;margin-left:auto}
+.landing .site-header .menu-button{flex:none;min-width:44px;min-height:44px;padding:0}
+.landing .site-header nav a{display:flex;align-items:center;min-height:44px}
+.landing .btn{min-height:44px}
 .invitation #rsvp,.invitation #book{padding:46px 16px}
-.invitation .envelope .folio .folio-copy #open-button{padding:8px 22px;font-size:14px;min-height:40px}
+.invitation .envelope .folio .folio-copy #open-button{padding:8px 22px;font-size:14px;min-height:44px}
 .invitation .hero-first h1,.invitation .closing h2{overflow-wrap:anywhere}
 .invitation #vows h2{padding:3px 12px}
 }
@@ -67,7 +76,9 @@ body.invitation .story-shot .shot-copy{overflow-wrap:anywhere}
 .invitation[data-album=prints] #gallery-grid .gallery-item:nth-child(even){rotate:3deg}
 .invitation[data-album=round] #gallery-grid .gallery-item:nth-child(n){aspect-ratio:1;border-radius:50%}
 .invitation[data-album=arch] #gallery-grid .gallery-item:nth-child(n){border-radius:48% 48% 3px 3px / 32% 32% 3px 3px}
-.invitation[data-album] #gallery-grid .landscape-shot:nth-child(n){aspect-ratio:auto;border-radius:4px}
+@media(min-width:761px){
+ .invitation[data-album] #gallery-grid .landscape-shot:nth-child(n){aspect-ratio:auto;border-radius:4px}
+}
 .invitation[data-end] .closing{min-height:76svh;overflow:hidden}
 .invitation[data-end] .closing-content{width:min(100%,560px);padding:28px 18px;overflow-wrap:anywhere}
 .invitation[data-end=left] .closing-content{text-align:left;justify-self:start;border-left:1px solid}
@@ -111,9 +122,23 @@ body.invitation .story-shot .shot-copy{overflow-wrap:anywhere}
  .landing .site-header nav.open{display:flex;position:absolute;inset:100% 0 auto;background:var(--paper);padding:24px;flex-wrap:wrap;justify-content:center}
 }
 @media(max-width:760px){
+.invitation #play-note:not(:empty){max-width:min(72vw,300px);color:var(--ink);font-size:13px;line-height:1.4}
+ .invitation #lightbox{touch-action:pan-y;overscroll-behavior:contain}
+ .invitation #lightbox img{max-height:calc(100svh - 100px)}
+ .invitation #lightbox :is(#previous,#next,.dialog-close){min-width:44px;min-height:44px}
+ .invitation :is(.gallery-section .btn,.details-card .btn,#codes summary,#codes a,#editor .btn){min-height:44px;font-size:13px}
+ .invitation #codes a{display:inline-flex;align-items:center}
+ .invitation :is(#rsvp-form,#book-form) button{min-height:44px;font-size:13px}
+ .invitation :is(#rsvp-form .radio,#book-form .agree){min-height:44px}
+ .invitation :is(#rsvp-form,#book-form) :is(input:not([type=radio],[type=checkbox]),select,textarea){font-size:16px;scroll-margin-block:16px}
+ .invitation :is(#rsvp-result,#book-status)[data-result]{padding:10px 12px;margin:8px 0 0;border-radius:6px;background:var(--soft);color:var(--ink);font-size:14px;line-height:1.5}
+ .invitation :is(#rsvp-result,#book-status)[data-result=error]{border:1px solid var(--accent);font-weight:600}
+ .invitation form[data-keyboard] button[type=submit]{position:sticky;bottom:calc(var(--keyboard-inset,0px) + 8px);z-index:2;box-shadow:0 3px 12px #1d132040}
+ .invitation:has(form[data-keyboard]) #player{visibility:hidden}
+ .invitation .hero-first .eyebrow,.invitation .scroll-hint small,.invitation .countdown span{font-size:12px}
  .invitation[data-type][data-edition] #invitation-main .closing-content h2{font-size:calc(clamp(32px,11vw,51px)*var(--ornament))!important;line-height:1.27!important}
  .invitation[data-end] .closing-content p:not(.eyebrow){font-size:16px}
- .invitation[data-end] .closing-content .btn{min-height:36px;margin:4px;padding:8px 14px;border-radius:24px;font-size:12px}
+ .invitation[data-end] .closing-content .btn{min-height:44px;margin:4px;padding:8px 14px;border-radius:24px;font-size:13px}
  .invitation[data-edition] #invitation-main .story-shot .shot-copy{padding-inline:9px}
  .invitation .details-card .event-info,.invitation #program{overflow-wrap:anywhere}
  body.invitation[data-long=yes][data-type] .hero-first h1{font-size:calc(clamp(26px,7.4vw,38px)*var(--ornament))!important}
