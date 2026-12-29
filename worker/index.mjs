@@ -7,8 +7,19 @@ function response(body,status=200,headers={}){return new Response(body,{status,h
 const json=(data,status=200)=>response(JSON.stringify(data),status,{'Content-Type':'application/json; charset=utf-8'});
 function asset(path){return ASSETS[path]}
 function bytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
-function assetResponse(path){const a=asset(path);if(!a)fail(404,'Không tìm thấy trang.');return response(bytes(a.data),200,{'Content-Type':a.type,'Cache-Control':path.startsWith('/assets/')||path.startsWith('/fonts/')?'public,max-age=86400':'no-cache'})}
+function assetResponse(path,origin){
+ const a=asset(path);if(!a)fail(404,'Không tìm thấy trang.');
+ const body=origin&&path.endsWith('.html')?socialMetadata(decodeAsset(path),origin):bytes(a.data);
+ return response(body,200,{'Content-Type':a.type,'Cache-Control':path.startsWith('/assets/')||path.startsWith('/fonts/')?'public,max-age=86400':'no-cache'});
+}
 function decodeAsset(path){return new TextDecoder().decode(bytes(asset(path).data))}
+function escapeAttribute(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function socialMetadata(html,origin,published){
+ return html.replace(/(<meta property="og:(title|description|image)" content=")([^"]*)(")/g,(_match,start,key,fallback,end)=>{
+  if(key==='image')return start+escapeAttribute(new URL(published?.image||fallback,origin).href)+end;
+  return start+(published?escapeAttribute(published[key]):fallback)+end;
+ });
+}
 function page(title,message,status=404){return response('<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><link rel="stylesheet" href="/admin.css"><main class="error-page"><div class="brand-mark">TM</div><h1>'+title+'</h1><p>'+message+'</p><a class="button primary" href="/">Về Thanh Mai</a></main></html>',status,{'Content-Type':'text/html; charset=utf-8'})}
 function identity(req){return req.headers.get('oai-authenticated-user-id')||null}
 function owner(req,env){const id=req.headers.get('oai-authenticated-user-id'),email=req.headers.get('oai-authenticated-user-email');return id&&email&&env.ADMIN_EMAIL&&email.toLowerCase()===env.ADMIN_EMAIL.trim().toLowerCase()?id:null}
@@ -40,7 +51,25 @@ for(const k of ['qrGroom','qrBride']){
 for(const k of ['cover','coverMobile','portrait'])c[k]=imageRef(data[k],allowed);if(!Array.isArray(data.album)||data.album.length<1||data.album.length>24)fail(400,'Album cần 1–24 ảnh.');c.album=data.album.map(v=>imageRef(v,allowed));if(!Array.isArray(data.scenes)||data.scenes.length<1||data.scenes.length>10)fail(400,'Cần 1–10 cảnh.');c.scenes=data.scenes.map(s=>{if(!s||!effects.includes(s.effect))fail(400,'Hiệu ứng cảnh không hợp lệ.');return {label:str(s.label,80,'nhãn cảnh'),title:str(s.title,160,'tiêu đề cảnh',true),text:str(s.text,600,'nội dung cảnh'),image:imageRef(s.image,allowed),effect:s.effect}});return c}
 function summary(r){return {id:r.id,slug:r.slug,customerLabel:r.customer_label,templateKey:r.template_key,title:JSON.parse(r.draft_json).title,date:JSON.parse(r.draft_json).date,cover:JSON.parse(r.draft_json).cover,status:r.status,version:r.version,expires:r.draft_expires,liveExpires:r.live_expires,updatedAt:r.updated_at,publishedAt:r.published_at}}
 async function getDetail(env,r){const media=await all(env,'SELECT id,content_type AS mime,original_label AS label,size_bytes AS size,created_at AS createdAt FROM media_assets WHERE invitation_id=? ORDER BY created_at DESC',r.id);const rsvps=await all(env,'SELECT guest,attending,party,wish,submitted_at AS submittedAt FROM rsvps WHERE invitation_id=? ORDER BY submitted_at DESC LIMIT 500',r.id);const book=await all(env,'SELECT id,guest,message,visible FROM guestbook WHERE invitation_id=? ORDER BY visible ASC, created_at DESC LIMIT 500',r.id);return {...summary(r),book,config:JSON.parse(r.draft_json),media,rsvps}}
-function renderInvitation(r,preview,isAdmin=false){const cfg=JSON.parse(preview?r.draft_json:r.live_json);const convert=v=>v.startsWith('media:')?(preview?(isAdmin?'/api/admin/media/':'/api/customer/media/')+v.slice(6):'/m/'+r.slug+'/'+v.slice(6)):'/'+v;for(const k of ['cover','coverMobile','portrait'])cfg[k]=convert(cfg[k]);for(const k of ['qrGroom','qrBride'])if(cfg[k])cfg[k]=convert(cfg[k]);if(cfg.music?.startsWith('media:'))cfg.music=convert(cfg.music);cfg.album=cfg.album.map(convert);cfg.scenes=cfg.scenes.map(s=>({...s,image:convert(s.image)}));cfg.serverMode=preview?'preview':'published';if(preview)cfg.previewBack=isAdmin?'/admin':'/studio';cfg.slug=r.slug;const safe=JSON.stringify(cfg).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');const html=decodeAsset('/invitation.html').replace('<body class="invitation"','<body class="invitation server-invitation"').replace('</head>','<script type="application/json" id="server-config">'+safe+'</script></head>');return response(html,200,{'Content-Type':'text/html; charset=utf-8'})}
+function renderInvitation(r,origin,preview,isAdmin=false){
+ const cfg=JSON.parse(preview?r.draft_json:r.live_json);
+ const convert=v=>v.startsWith('media:')?(preview?(isAdmin?'/api/admin/media/':'/api/customer/media/')+v.slice(6):'/m/'+r.slug+'/'+v.slice(6)):'/'+v;
+ for(const k of ['cover','coverMobile','portrait','qrGroom','qrBride'])if(cfg[k])cfg[k]=convert(cfg[k]);
+ if(cfg.music?.startsWith('media:'))cfg.music=convert(cfg.music);
+ cfg.album=cfg.album.map(convert);
+ cfg.scenes=cfg.scenes.map(s=>({...s,image:convert(s.image)}));
+ cfg.serverMode=preview?'preview':'published';
+ if(preview)cfg.previewBack=isAdmin?'/admin':'/studio';
+ cfg.slug=r.slug;
+ const safe=JSON.stringify(cfg).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+ const date=cfg.date.split('-').reverse().join('/');
+ const title=cfg.kind==='wedding'&&cfg.groom&&cfg.bride?cfg.groom+' & '+cfg.bride:cfg.title;
+ const metadata=preview?undefined:{title,description:'Thiệp mời Thanh Mai · '+date,image:cfg.cover};
+ const html=socialMetadata(decodeAsset('/invitation.html'),origin,metadata)
+  .replace('<body class="invitation"','<body class="invitation server-invitation"')
+  .replace('</head>','<script type="application/json" id="server-config">'+safe+'</script></head>');
+ return response(html,200,{'Content-Type':'text/html; charset=utf-8'});
+}
 function mime(buf){const a=new Uint8Array(buf);if(a.length<12)return null;if(a[0]===255&&a[1]===216&&a[2]===255)return 'image/jpeg';if(a.slice(0,8).join(',')==='137,80,78,71,13,10,26,10')return 'image/png';if(String.fromCharCode(...a.slice(0,4))==='RIFF'&&String.fromCharCode(...a.slice(8,12))==='WEBP')return 'image/webp';return null}
 async function mediaResponse(env,m,req){const obj=await env.BUCKET.get(m.object_key);if(!obj)fail(404,'Không tìm thấy ảnh.');if(m.content_type==='audio/mpeg')return streamScore(req,new Uint8Array(await new Response(obj.body).arrayBuffer()));return response(obj.body,200,{'Content-Type':m.content_type})}
 async function adminAPI(req,env,url,actor,p,isAdmin=false){const method=req.method;if(/^\/api\/admin\/(orders|plans|account|accounts)(?:\/|$)/.test(p))return commerce(req,env,url,actor,p,isAdmin);if(method!=='GET')sameOrigin(req,url);
@@ -71,16 +100,16 @@ async function adminAPI(req,env,url,actor,p,isAdmin=false){const method=req.meth
 }
 async function rsvp(req,env,url,slug){sameOrigin(req,url);const r=await live(env,slug);if(JSON.parse(r.live_json).features?.rsvp===false)fail(403,'Đã đóng xác nhận.');const b=await readJSON(req,5000),guest=str(b.guest,80,'tên khách',true),wish=str(b.wish??'',500,'lời chúc');if(!UUID.test(b.requestKey??'')||b.consent!==true||typeof b.attending!=='boolean'||!Number.isInteger(b.party)||(b.attending?b.party<1||b.party>5:b.party!==0))fail(400,'Kiểm tra thông tin xác nhận.');const old=await one(env,'SELECT id FROM rsvps WHERE invitation_id=? AND request_key=?',r.id,b.requestKey);if(old)return json({ok:true});const minute=Math.floor(Date.now()/60000);const lim=await one(env,'INSERT INTO rsvp_limits VALUES (?,?,1) ON CONFLICT(invitation_id,minute) DO UPDATE SET count=count+1 RETURNING count',r.id,minute);if(lim.count>30)fail(429,'Quá nhiều phản hồi. Vui lòng thử lại sau.');await run(env,'INSERT OR IGNORE INTO rsvps VALUES (?,?,?,?,?,?,?,?,?)',uuid(),r.id,b.requestKey,guest,b.attending?1:0,b.party,wish,'2026-12-v1',now());return json({ok:true},201)}
 export default {async fetch(req,env){const url=new URL(req.url),p=url.pathname,actor=owner(req,env),user=identity(req);try{
- if(p==='/login'||p==='/register')return assetResponse('/access.html');
+ if(p==='/login'||p==='/register')return assetResponse('/access.html',url.origin);
  if(p==='/access.js')return assetResponse(p);
- if(p==='/admin'||p==='/admin.html'){if(!actor){if(!req.headers.get('oai-authenticated-user-id'))return Response.redirect(new URL('/signin-with-chatgpt?return_to=/admin',url),302);return page('Không có quyền','Trang quản trị chỉ dành cho chủ sở hữu.',403)}return assetResponse('/admin.html')}
- if(p==='/orders'||p==='/account'){if(!user)return Response.redirect(new URL('/signin-with-chatgpt?return_to='+encodeURIComponent(p),url),302);return assetResponse('/commerce.html')}
- if(p==='/admin/orders'){if(!actor)return page('Không có quyền','Chỉ quản trị viên được phép xem.',403);return assetResponse('/commerce.html')}
- if(p==='/studio'||p==='/studio.html'||p==='/create'){if(!user){const to=p+url.search;return Response.redirect(new URL('/signin-with-chatgpt?return_to='+encodeURIComponent(to),url),302)}return assetResponse('/studio.html')}
+ if(p==='/admin'||p==='/admin.html'){if(!actor){if(!req.headers.get('oai-authenticated-user-id'))return Response.redirect(new URL('/signin-with-chatgpt?return_to=/admin',url),302);return page('Không có quyền','Trang quản trị chỉ dành cho chủ sở hữu.',403)}return assetResponse('/admin.html',url.origin)}
+ if(p==='/orders'||p==='/account'){if(!user)return Response.redirect(new URL('/signin-with-chatgpt?return_to='+encodeURIComponent(p),url),302);return assetResponse('/commerce.html',url.origin)}
+ if(p==='/admin/orders'){if(!actor)return page('Không có quyền','Chỉ quản trị viên được phép xem.',403);return assetResponse('/commerce.html',url.origin)}
+ if(p==='/studio'||p==='/studio.html'||p==='/create'){if(!user){const to=p+url.search;return Response.redirect(new URL('/signin-with-chatgpt?return_to='+encodeURIComponent(to),url),302)}return assetResponse('/studio.html',url.origin)}
  if(p.startsWith('/api/admin/')){if(!actor)fail(403,'Không có quyền quản trị.');return await adminAPI(req,env,url,actor,p,true)}
  if(p.startsWith('/api/customer/')){if(!user)fail(403,'Vui lòng đăng nhập để tạo và chỉnh sửa thiệp.');return await adminAPI(req,env,url,user,p.replace('/api/customer/','/api/admin/'),false)}
- if(p.startsWith('/preview/')){if(!user)fail(403,'Không có quyền xem bản nháp.');const adminView=!!actor&&url.searchParams.get('from')==='admin';return renderInvitation(await owned(env,p.slice(9),user,adminView),true,adminView)}
- if(p.startsWith('/w/')&&req.method==='GET')return renderInvitation(await live(env,p.slice(3)),false);
+ if(p.startsWith('/preview/')){if(!user)fail(403,'Không có quyền xem bản nháp.');const adminView=!!actor&&url.searchParams.get('from')==='admin';return renderInvitation(await owned(env,p.slice(9),user,adminView),url.origin,true,adminView)}
+ if(p.startsWith('/w/')&&req.method==='GET')return renderInvitation(await live(env,p.slice(3)),url.origin,false);
  const mm=p.match(/^\/m\/([a-f0-9-]+)\/([a-f0-9-]+)$/);if(mm&&req.method==='GET'){const r=await live(env,mm[1]),c=JSON.parse(r.live_json),refs=[c.music,c.qrGroom,c.qrBride,c.cover,c.coverMobile,c.portrait,...c.album,...c.scenes.map(s=>s.image)];if(!refs.includes('media:'+mm[2]))fail(404,'Ảnh không có trong bản xuất bản.');const m=await one(env,'SELECT * FROM media_assets WHERE id=? AND invitation_id=?',mm[2],r.id);if(!m)fail(404,'Không tìm thấy ảnh.');return await mediaResponse(env,m,req)}
  if(p.startsWith('/api/book/')&&['GET','POST'].includes(req.method)){
  const r=await live(env,p.slice(10));if(!JSON.parse(r.live_json).features?.guestbook)fail(403,'Sổ lưu bút đang đóng.');
@@ -93,11 +122,12 @@ export default {async fetch(req,env){const url=new URL(req.url),p=url.pathname,a
  }
  if(p.startsWith('/api/rsvp/')&&req.method==='POST')return await rsvp(req,env,url,p.slice(10));
  if(req.method!=='GET'&&req.method!=='HEAD')fail(405,'Phương thức không hỗ trợ.');
- if(p==='/'||p==='/index.html')return assetResponse('/index.html');
+ if(p==='/'||p==='/index.html')return assetResponse('/index.html',url.origin);
+ if(p==='/invitation.html')return assetResponse(p,url.origin);
  if(['/assets/loi-hen.mp3','/assets/bien.mp3','/assets/vui.mp3','/assets/tra.mp3'].includes(p)){
  return streamScore(req,bytes(asset(p).data));
  }
- if(p==='/invitation.html'||p==='/styles.css'||p==='/main.js'||p==='/data.js'||p==='/admin.css'||p==='/admin.js'||p==='/commerce.js'||p==='/commerce.css'||p==='/studio.css'||p.startsWith('/assets/')||p.startsWith('/fonts/'))return assetResponse(p);
+ if(p==='/styles.css'||p==='/main.js'||p==='/data.js'||p==='/admin.css'||p==='/admin.js'||p==='/commerce.js'||p==='/commerce.css'||p==='/studio.css'||p.startsWith('/assets/')||p.startsWith('/fonts/'))return assetResponse(p);
  fail(404,'Không tìm thấy trang.');
  }catch(e){if(!e.status)console.error('Worker error:',e.message);const status=e.status||500;return p.startsWith('/api/')?json({error:e.status?e.message:'Không thể hoàn thành yêu cầu. Vui lòng thử lại.'},status):page(status===403?'Không có quyền':status===404?'Thiệp chưa sẵn sàng':'Không thể mở trang',status===404?'Đường dẫn không tồn tại, đã ẩn hoặc hết hạn.':status===403?'Vui lòng đăng nhập đúng tài khoản.':'Vui lòng thử lại sau.',status)}
 }};

@@ -36,7 +36,7 @@
       }
     ],
     "cover": "assets/hero.webp",
-    "coverMobile": "assets/wedding-mobile.webp",
+    "coverMobile": "assets/tm01-mobile.webp",
     "portrait": "assets/courtyard.webp",
     "album": [
       "assets/portrait.webp",
@@ -90,7 +90,7 @@
       }
     ],
     "cover": "assets/birthday.webp",
-    "coverMobile": "assets/birthday.webp",
+    "coverMobile": "assets/tm04-mobile.webp",
     "portrait": "assets/gifts.webp",
     "album": [
       "assets/birthday.webp",
@@ -142,7 +142,7 @@
       }
     ],
     "cover": "assets/house.webp",
-    "coverMobile": "assets/house.webp",
+    "coverMobile": "assets/tm05-mobile.webp",
     "portrait": "assets/gifts.webp",
     "album": [
       "assets/house.webp",
@@ -194,7 +194,7 @@
       }
     ],
     "cover": "assets/baby.webp",
-    "coverMobile": "assets/baby.webp",
+    "coverMobile": "assets/tm06-mobile.webp",
     "portrait": "assets/gifts.webp",
     "album": [
       "assets/baby.webp",
@@ -246,7 +246,7 @@
       }
     ],
     "cover": "assets/courtyard.webp",
-    "coverMobile": "assets/courtyard.webp",
+    "coverMobile": "assets/tm02-mobile.webp",
     "portrait": "assets/portrait.webp",
     "album": [
       "assets/portrait.webp",
@@ -300,7 +300,7 @@
       }
     ],
     "cover": "assets/walk.webp",
-    "coverMobile": "assets/walk.webp",
+    "coverMobile": "assets/tm03-mobile.webp",
     "portrait": "assets/details.webp",
     "album": [
       "assets/portrait.webp",
@@ -354,7 +354,7 @@
       }
     ],
     "cover": "assets/gifts.webp",
-    "coverMobile": "assets/gifts.webp",
+    "coverMobile": "assets/tm07-mobile.webp",
     "portrait": "assets/birthday.webp",
     "album": [
       "assets/birthday.webp",
@@ -406,7 +406,7 @@
       }
     ],
     "cover": "assets/garden-door.webp",
-    "coverMobile": "assets/garden-door.webp",
+    "coverMobile": "assets/tm08-mobile.webp",
     "portrait": "assets/house.webp",
     "album": [
       "assets/garden-door.webp",
@@ -459,7 +459,7 @@
       }
     ],
     "cover": "assets/peach-rabbit.webp",
-    "coverMobile": "assets/peach-rabbit.webp",
+    "coverMobile": "assets/tm09-mobile.webp",
     "portrait": "assets/baby.webp",
     "album": [
       "assets/peach-rabbit.webp",
@@ -515,7 +515,7 @@
       }
     ],
     "cover": "assets/son-0.webp",
-    "coverMobile": "assets/son-0.webp",
+    "coverMobile": "assets/tm10-mobile.webp",
     "portrait": "assets/silk-tea.webp",
     "album": [
       "assets/son-0.webp",
@@ -572,7 +572,7 @@
       }
     ],
     "cover": "assets/trang-0.webp",
-    "coverMobile": "assets/trang-0.webp",
+    "coverMobile": "assets/tm11-mobile.webp",
     "portrait": "assets/sea-roses.webp",
     "album": [
       "assets/trang-0.webp",
@@ -629,7 +629,7 @@
       }
     ],
     "cover": "assets/son-1.webp",
-    "coverMobile": "assets/son-1.webp",
+    "coverMobile": "assets/tm12-mobile.webp",
     "portrait": "assets/birthday.webp",
     "album": [
       "assets/son-1.webp",
@@ -686,7 +686,7 @@
       }
     ],
     "cover": "assets/trang-1.webp",
-    "coverMobile": "assets/trang-1.webp",
+    "coverMobile": "assets/tm13-mobile.webp",
     "portrait": "assets/birthday.webp",
     "album": [
       "assets/trang-1.webp",
@@ -743,7 +743,7 @@
       }
     ],
     "cover": "assets/son-2.webp",
-    "coverMobile": "assets/son-2.webp",
+    "coverMobile": "assets/tm14-mobile.webp",
     "portrait": "assets/house.webp",
     "album": [
       "assets/son-2.webp",
@@ -800,7 +800,7 @@
       }
     ],
     "cover": "assets/trang-2.webp",
-    "coverMobile": "assets/trang-2.webp",
+    "coverMobile": "assets/tm15-mobile.webp",
     "portrait": "assets/house.webp",
     "album": [
       "assets/trang-2.webp",
@@ -857,7 +857,7 @@
       }
     ],
     "cover": "assets/son-3.webp",
-    "coverMobile": "assets/son-3.webp",
+    "coverMobile": "assets/tm16-mobile.webp",
     "portrait": "assets/baby.webp",
     "album": [
       "assets/son-3.webp",
@@ -914,7 +914,7 @@
       }
     ],
     "cover": "assets/trang-3.webp",
-    "coverMobile": "assets/trang-3.webp",
+    "coverMobile": "assets/tm17-mobile.webp",
     "portrait": "assets/baby.webp",
     "album": [
       "assets/trang-3.webp",
